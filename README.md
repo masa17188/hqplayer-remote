@@ -4,49 +4,58 @@
 
 An unofficial **HQPlayer remote control** for your phone. Switch systems and convolutions, choose filters by how they sound, shape the tone, compare in a blind test, browse **Roon** and switch the PC off. It runs in the phone's browser and controls **HQPlayer Desktop** on Windows; nothing has to be installed on the phone. An Android app is optional.
 
-**[Download](https://github.com/masa17188/hqplayer-remote/releases/latest)** · **[Manual with screenshots (PDF)](https://github.com/masa17188/hqplayer-remote/blob/main/docs/HQP-Remote-Manual-v1.2.0-EN-ZH.pdf)** (written for 1.2.0; phone casting is explained [below](#phone-casting-qq-music-bilibili-and-other-dlna-apps))
+**[Download](https://github.com/masa17188/hqplayer-remote/releases/latest)** · **[Manual with screenshots (PDF)](https://github.com/masa17188/hqplayer-remote/blob/main/docs/HQP-Remote-Manual-v1.3.0-EN-ZH.pdf)**
 
-![HQP Remote: now playing, convolution switching and the Roon library](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/en/1-play.jpg)
+## Version 1.3.0 in five posters
+Tap a poster to enlarge it.
 
-Version 1.2.4 · by [Marcus17](https://github.com/masa17188), Toronto · [MIT licence](https://github.com/masa17188/hqplayer-remote/blob/main/LICENSE); some data files have their own licences, see [Credits](#credits-and-licences)
+<a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-1-en.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-1-en.jpg" width="32%" alt="What are you really hearing? How the Tone Lab was made"></a> <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-2-en.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-2-en.jpg" width="32%" alt="Pure Tube, Vinyl and Reel tape, with formulas"></a> <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-3-en.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-3-en.jpg" width="32%" alt="Stage and texture, night listening"></a> <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-4-en.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-4-en.jpg" width="32%" alt="Album Doctor and Master repair, clipping repair"></a> <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-5-en.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-5-en.jpg" width="32%" alt="Five ways to play: Roon, DLNA, AirPlay and Android, with formats and delays"></a>
+
+Version 1.3.0 · by [Marcus17](https://github.com/masa17188), Toronto · [MIT licence](https://github.com/masa17188/hqplayer-remote/blob/main/LICENSE); some data files have their own licences, see [Credits](#credits-and-licences)
 
 > Not affiliated with Signalyst, Roon Labs or any other company named here. All names and trademarks belong to their owners.
 
 ## What it does
 - **Now playing**: cover, transport, position, volume, and the signal chain in plain words: source, tone, filter, modulator, DAC. Processing speed, apodizing counter and clips are always visible.
-- **Systems**: your saved profiles as buttons, grouped by system (speakers, headphones …), with live convolution switching and cross-feed strength where your profile has them.
-- **Playback settings**: PCM / SDM, output rate, listening plans, and every filter and modulator with a readable name, the manual's rating and the speed measured on *your* PC.
-- **Tone EQ**: 15 kinds of music and recordings in three strengths, a Master Curve with six knobs, space effects, fixes for old recordings, night loudness. No restart.
-- **Analog Workshop** (new in 1.2): live VST effects in front of HQPlayer, for Roon and for songs cast from a phone. Tubes, tape, vinyl and a gramophone, with level matching and a blind test. See [below](#analog-workshop-live-vst-effects).
-- **Phone casting** (new in 1.2.1): songs from QQ Music, Bilibili and other DLNA apps play through HQPlayer, and the page shows what the file really is. See [below](#phone-casting-qq-music-bilibili-and-other-dlna-apps).
+- **HQ presets**: your saved profiles as buttons, grouped by system (speakers, headphones …), with live convolution switching and cross-feed strength where your profile has them.
+- **HQ settings**: PCM / SDM, output rate, listening plans, and every filter and modulator with a readable name, the manual's rating and the speed measured on *your* PC.
+- **Static tone EQ**: 15 kinds of music and recordings in three strengths, a Master Curve with six knobs, space effects, fixes for old recordings, night loudness. No restart.
+- **Tone Lab** (rebuilt in 1.3): live VST effects in front of HQPlayer, for Roon and for songs cast from a phone: a tube amplifier, a reel-to-reel recorder and a record player, stage and texture, repair of clipped and harsh masters, night listening. See [below](#tone-lab-live-vst-effects).
+- **Phone casting**: songs from QQ Music, Bilibili and other DLNA apps, and **AirPlay** from iPhone, iPad and Mac (new in 1.3). Roon is not needed. See [below](#phone-casting-dlna-and-airplay).
 - **Headphone calibration**: more than 6000 headphones from the open OPRA library, or your own EQ text.
 - **Legendary Ears**: hear music with the ears of well-known dummy heads, or from the chair of a broadcaster's control room.
 - **Compare**: A/B, blind test and ABX for convolutions, EQ, filters, modulators, PCM against DSD. Equal gaps, a repeated passage and an honest statistical result. Loudness is matched for EQ and for PCM against DSD, not for convolutions.
 - **Roon** (optional): queue, library, search, playlists, test tracks and a listening history.
 - **Timers, scenes and PC power**: sleep timer, weekly timers, one-tap scenes, sleep / restart / shut down, energy saver.
-- Four looks (Scientific HiFi, Gold & Marble, Champagne, Jade & Silver), English and Chinese.
+- Three looks (Ag 47 silver, Scientific HiFi, Au 79 gold), English and Chinese.
 
-## New in 1.2.3 and 1.2.2
-- **HQPlayer could refuse to start** (its window opened, but the engine did not) while HQP Remote was running, on PCs where Windows hands out port numbers from 1024 upwards. HQP Remote no longer takes HQPlayer's port. (1.2.3)
-- **Add EQ** no longer needs a matrix that was set up in HQPlayer before: if you never opened HQPlayer's Matrix window, or ticked simple convolution without a file, it used to refuse. Now one tap is enough.
-- A song cast from the phone through the Analog Workshop could fail to start if the casting helper had restarted while the song before was paused. Fixed.
+## New in 1.3.0
+- **Tone Lab** replaces the Analog Workshop. Its effects are our own (only the recorder is a plugin, CHOW Tape Model), every step has a button, and the page shows live what is really being added. The effects of 1.2 (single-ended and push-pull tubes, clean tape, gramophone, early digital) and the plugins to download are gone; sets that you saved with them still load, without those effects.
+- **Album Doctor and Master repair**: finds clipping, harshness and too much bass while a song plays, and repairs clipped peaks. The library scan does it beforehand for whole folders.
+- **All sound of an Android phone** (YouTube, browser, games) through HQPlayer, with the new Android app 1.1.0.
+- **AirPlay** for iPhone, iPad and Mac. Phone casting is now on from the start; if you had it off before, it stays off.
+- **Quicker**: skipping to the next song at the same sample rate goes on without a gap, and an effect is heard after 2 to 4 seconds. The end of the last song no longer slips in before the next one.
+- The progress bar shows how loud and quiet the song is. **ffmpeg** now comes with the download.
 
-## New in 1.2.1, and using it without Roon
+## Without Roon
 Roon is optional. Without it, music comes from your phone (casting) or from HQPlayer's own playlist. For HQPlayer's own playlist the page shows title and progress and all sound settings work, but it has no play or pause buttons: start and stop the music in HQPlayer on the PC. Queue, library, search, playlists, test tracks, the listening history and repeating a passage need Roon.
 
-<a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/whats-new-1.2.1-en.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/whats-new-1.2.1-en.jpg" width="49%" alt="What is new in HQP Remote 1.2.1: phone casting, now playing, source file, Analog Workshop for cast songs"></a> <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/without-roon-en.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/without-roon-en.jpg" width="49%" alt="HQP Remote without Roon: phone casting or the playlist of HQPlayer, and every function that works without Roon"></a>
+<a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/without-roon-en.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/without-roon-en.jpg" width="49%" alt="HQP Remote without Roon: phone casting or the playlist of HQPlayer, and every function that works without Roon"></a>
 
 ## Screenshots
+![HQP Remote: now playing, convolution switching and the Roon library](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/en/1-play.jpg)
 
 ![HQPlayer filter and modulator settings: DSD rate, listening plans, filter fine-tuning with measured speed](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/en/2-filters.jpg)
 
-![Tone EQ presets, Master Curve and the headphone EQ library](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/en/3-tone.jpg)
+![Static tone EQ presets, Master Curve and the headphone EQ library](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/en/3-tone.jpg)
 
 ![Legendary Ears, space effects, recording fixes and listening style](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/en/4-ears.jpg)
 
 ![A/B, blind and ABX tests, and PC power](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/en/5-compare.jpg)
 
-![Analog Workshop: tubes, tape and vinyl as live VST effects for HQPlayer and Roon](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/en/6-workshop.jpg)
+![Tone Lab: tubes, reel recorder and vinyl as live VST effects for HQPlayer and Roon](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/en/6-tone-lab.jpg)
+
+![Album Doctor, Master repair and casting from the phone with DLNA or AirPlay](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/en/7-repair.jpg)
 
 ## Requirements
 | | |
@@ -54,14 +63,14 @@ Roon is optional. Without it, music comes from your phone (casting) or from HQPl
 | PC | Windows 10 or 11 (64-bit) with **HQPlayer Desktop 5 or 6** (developed and tested with 6.3.1 on Windows 11) |
 | Phone | any current browser, on the same network as the PC |
 | Roon functions (optional) | a Roon server in the same network |
-| Phone casting (optional) | HQPlayer Desktop 6; **ffmpeg** for AAC songs, videos and the file check |
-| Analog Workshop (optional) | Roon with "Squeezebox Support" switched on, or phone casting; HQPlayer and HQP Remote on the same PC |
+| Phone casting (optional) | HQPlayer Desktop 6 |
+| Tone Lab (optional) | Roon with "Squeezebox Support" switched on, or phone casting; HQPlayer and HQP Remote on the same PC; 8 GB of memory or more |
 | Power-on from the phone (optional) | the Android app from Releases, Wake-on-LAN and a wired PC |
 
-Python and Node.js come with the download; apart from the optional ffmpeg nothing else has to be installed.
+Python, Node.js and ffmpeg come with the download; nothing else has to be installed.
 
 ## Install
-1. Download **HQP-Remote-v1.2.4.zip** from [Releases](https://github.com/masa17188/hqplayer-remote/releases/latest) and unpack it to a permanent place, e.g. `D:\HQP-Remote`.
+1. Download **HQP-Remote-v1.3.0.zip** from [Releases](https://github.com/masa17188/hqplayer-remote/releases/latest) and unpack it to a permanent place, e.g. `D:\HQP-Remote`.
 2. Double-click **install.bat** and choose **Yes** when Windows asks. That lets your phone connect, in your home network only. The service starts, and from now on it starts with Windows.
 3. **Scan the QR code** that opens in the browser with your phone, then add the page to the home screen.
 
@@ -70,7 +79,7 @@ Python and Node.js come with the download; apart from the optional ffmpeg nothin
 Once after that:
 - HQPlayer needs at least one saved profile: **File → Export settings…**, into the `cfgs` folder it opens.
 - Roon: **Settings → Extensions** → enable "HQP Remote".
-- Open **Tone EQ** on the phone and tap **Add EQ**. You don't have to set up HQPlayer's Matrix first. It backs up your profiles, adds the EQ and restarts HQPlayer.
+- Open **Static tone EQ** on the phone and tap **Add EQ**. You don't have to set up HQPlayer's Matrix first. It backs up your profiles, adds the EQ and restarts HQPlayer.
 
 If Windows warns about an unknown publisher (the program is not signed): **Run**, or **More info → Run anyway**. The QR code page stays at `http://127.0.0.1:8765/start` on the PC.
 
@@ -78,56 +87,65 @@ If Windows warns about an unknown publisher (the program is not signed): **Run**
 
 The whole installation on one page (A4, also for printing):
 
-<a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/install-guide-en.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/install-guide-en.jpg" width="70%" alt="Installation guide for HQP Remote on one page: three steps, what to do once in HQPlayer and Roon, Analog Workshop, updating"></a>
+<a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/install-guide-en.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/install-guide-en.jpg" width="70%" alt="Installation guide for HQP Remote on one page: three steps, what to do once in HQPlayer and Roon, Tone Lab, updating"></a>
 
 **From a git clone**: you need Python 3.8 or newer from [python.org](https://www.python.org/downloads/). For the Roon functions also [Node.js](https://nodejs.org), and `npm install` in `roon-ext`.
 
-## Analog Workshop: live VST effects
-The EQ and convolution in HQPlayer are fixed curves. VST plugins can react to the music: harmonics that grow with the level or tape saturation. HQPlayer cannot load VST plugins, so the workshop does it in front of HQPlayer:
+## Tone Lab: live VST effects
+The EQ and convolution in HQPlayer are fixed curves. The Tone Lab works on the music while it plays, in front of HQPlayer, because HQPlayer itself cannot load VST effects:
 
-`Roon → zone "VST" → Analog Workshop → HQPlayer (your EQ, convolution, upsampling) → DAC`
+`Roon → zone "VST" → Tone Lab → HQPlayer (your EQ, convolution, upsampling) → DAC`
 
-`Phone app → HQPlayer Phone → Analog Workshop → HQPlayer → DAC`
+`Phone → HQPlayer Phone → Tone Lab → HQPlayer → DAC`
 
-<a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-1.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-1.jpg" width="49%" alt="Poster: the Analog Workshop for HQPlayer, signal path, three stations and six recommended sets"></a> <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-2.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-2.jpg" width="49%" alt="Poster: tube, tape and vinyl controls, blind test and combining effects on the phone"></a>
-
-Everything it needs is in the download. Open **Analog Workshop** on the phone, start it, then once in Roon:
+Everything it needs is in the download. Open **Tone Lab** on the phone, start it, then once in Roon:
 1. **Settings → Setup**: switch **Enable Squeezebox Support** to Yes.
 2. **Settings → Audio**: find **HQP Remote**, enable it and name it **VST**.
-3. Choose the zone **VST** and play something. Your usual HQPlayer zone still plays without the workshop.
+3. Choose the zone **VST** and play something. Your usual HQPlayer zone still plays without the Tone Lab.
 
-Only casting from a phone? Then skip these three steps: with [phone casting](#phone-casting-qq-music-bilibili-and-other-dlna-apps) on and an effect switched on, the songs you cast pass through the workshop by themselves.
+Only casting from a phone? Then skip these three steps: with an effect switched on, the songs you [cast](#phone-casting-dlna-and-airplay) pass through the Tone Lab by themselves.
 
-| Station | Included, ready to use | Free, from the author's website |
-|---|---|---|
-| Tubes | single-ended and push-pull (Airwindows), response of a 300B amplifier | Klanghelm IVGI, Voxengo Tube Amp, moenium Tube Simulator, TesslaSE mkIII |
-| Tape | clean tape (Airwindows ToTape), a real recorder (CHOW Tape Model) | FerricTDS mkIII |
-| Fun | vinyl, early digital (Airwindows), gramophone (after Gramophony) | |
+| | What it does |
+|---|---|
+| Tubes, reel recorder, vinyl | warm overtones for voices or single instruments; tape and head of a real recorder; stylus and groove |
+| Stage & texture | attacks, quiet details, voice in focus, air, bass overtones; **binaural stage for headphones (trial)**: voices can still sound a little hollow |
+| Night listening | quiet parts up, loud parts down, for low volume |
+| Album Doctor, Master repair | shows clipping, harshness, bass, dynamics; repairs clipped peaks, tames harsh moments and heavy bass |
 
-- The free plugins on the right are not open source, so they cannot be included. Install the 64-bit VST3 version; it appears on the page within about 15 seconds.
-- One effect per station. Start with a recommended set, then use the big knob or open all of a plugin's controls. Save your own sets.
+- Everything is off at first. Switch one thing on, listen, then the next. Save your own sets.
+- The live display shows how much is added, in percent and as a spectrum: what you see is measured, not a decoration.
 - **Level match** keeps effects from winning just because they are louder. The **blind test** tells you whether you really hear the difference.
 - With everything off the music data is untouched, only 3 dB lower to leave headroom.
 - Roon sends this zone PCM up to 192 kHz; higher rates and DSD are converted by Roon first. For bit-perfect DSD use your usual HQPlayer zone.
-- Changes are heard after about 2–3 seconds, and the workshop needs roughly 350 MB of memory. It opens no port to the network. It is off until you start it; "Stop the workshop" switches it off again.
+- Changes are heard after about 2 to 4 seconds. HQPlayer buffers these streams in memory: about 1.3 GB per hour at 44.1 kHz and 5.5 GB at 192 kHz, up to about 4.3 GB; with little free memory less is used. The Tone Lab opens no port to the network and runs only when you start it.
 
-## Phone casting: QQ Music, Bilibili and other DLNA apps
-Tap the cast button in a music app on your phone, choose **HQPlayer Phone**, and the song plays through HQPlayer with your EQ, convolution and upsampling.
+## Phone casting: DLNA and AirPlay
+**Android and other DLNA apps** (QQ Music, Bilibili …): tap the cast button in the app and choose **HQPlayer Phone**.
 
-HQPlayer has a DLNA renderer of its own. Some phone apps describe their songs incompletely, though (QQ Music, for example, labels FLAC files as Ogg), and HQPlayer then refuses them. HQP Remote puts the description right and hands the song on.
+**iPhone, iPad, Mac** (AirPlay): play a song, open the Control Centre, tap the AirPlay symbol on the music card and choose **HQPlayer Phone**. The sound comes from your system 3 to 5 seconds later. To stop, choose "iPhone" again.
 
-**Switch it on**: on the page, open **PC power** → **Phone casting**. It is off until you do.
+**All sound of an Android phone** (YouTube, browser, games): install the Android app 1.1.0 from Releases, open the card **Cast from phone** in it and switch on **All phone sound**. Android asks for permission to record; only the sound of other apps is recorded, never the microphone. The phone is muted meanwhile.
+- Switch it on about 20 seconds before you play. Then the delay is shortest: 1 to 3 seconds, so lips and voice still do not match in videos.
+- It is 16 bit / 48 kHz. For music apps the cast button above sounds better, because the original file is played.
+- Needs Android 10 or later. The author has tried YouTube, Soda Music and NetEase Cloud Music. Apple Music, YouTube Music, Amazon Music and Deezer work with [BubbleUPnP](https://bubblesoftapps.com/bubbleupnp/), which records in the same way; we have not tried them. Some apps do not allow recording and stay silent, Spotify among them. If the sound stops when you lock the phone, leave the screen on. Tested with one Xiaomi phone so far.
+
+In every case the sound plays through HQPlayer with your EQ, convolution and upsampling.
+
+HQPlayer has a DLNA renderer of its own. Some phone apps describe their songs incompletely, though, and HQPlayer then refuses them. With QQ Music we traced two causes on HQPlayer 6.3.1, both ending in UPnP error 716: the song description lacks `parentID` and is discarded, so MP3 files fail; and the servers label FLAC files as `audio/x-ogg`, so FLAC fails too. HQP Remote reads the real format from the file, completes the description, corrects the label and hands the song on.
+
+DLNA and AirPlay are both on after the installation. To switch one off: first page, card **Cast from phone**. Phone and PC must be in the same Wi-Fi (no guest network, no VPN).
 
 - **Now playing** shows title, cover and progress of the cast song, with pause, seek, "from the beginning" and "next".
 - **Source file**: tap the row under the song. It shows the real format, whether the FLAC checksum is right, dynamics (DR), loudness, true peak and headroom, and whether the treble looks like a lossy or upsampled file. That last point is a hint, not proof: a good AAC file or a high variable bit rate cannot be recognised.
 - **The app decides about the quality.** In our tests QQ Music sent mostly FLAC, up to 24-bit/48 kHz. NetEase Cloud Music always sent 320k MP3, whatever quality was chosen in the app.
-- FLAC, MP3 and WAV are passed on unchanged while no effect of the Analog Workshop is on. AAC songs and videos have to be converted to WAV, and "Source file" has to decode the song; both need **ffmpeg**, which is not included. Install it with `winget install Gyan.FFmpeg`. Without it, FLAC and MP3 still play, but only their format is shown.
+- FLAC, MP3 and WAV are passed on unchanged while no effect of the Tone Lab is on. AAC songs and videos are converted to WAV first.
+- **AirPlay** sends 16 bit / 44.1 kHz, not compressed again on the way; choose "lossless" in the music app. Start, pause and skipping take a few seconds, and video is out of sync with the sound. The receiver is the open-source program Shairport Sync, not a product of Apple; an iOS update may stop it from working.
 - **Volume**: a phone can turn it down, and up again only to the level you set on the page. While Roon is playing, stop and volume from the phone are ignored.
 - "Next" is quick with QQ Music. Other apps may first wait for the end of the song.
-- **With the Analog Workshop**: while it runs and an effect is on, cast songs go through it, then through HQPlayer as usual. Title, progress, pause, seek and "next" work as before. You can switch an effect on in the middle of a song; after a few seconds and a short gap it goes on with the effect. Songs start up to about a second later, a jump takes about a second, and everything is 3 dB lower to leave headroom. FLAC, MP3 and WAV need no ffmpeg for this. Live programmes, and without ffmpeg also multichannel files, play as they are, without effects.
+- **With the Tone Lab**: while it runs and an effect is on, cast songs go through it, then through HQPlayer as usual. You can switch an effect on in the middle of a song; after a few seconds and a short gap it goes on with the effect. Everything is 3 dB lower to leave headroom. Live programmes play as they are, without effects.
 - The phone and Roon share one set of effects; whichever started last is heard.
-- Tested with HQPlayer Desktop 6.3.1 and the Android apps of QQ Music, Bilibili and NetEase Cloud Music. Not tested with HQPlayer 5 or iPhones.
-- It uses TCP port 18019 and UDP port 1900, in the home network only. The PIN does not cover it: while it is on, anyone in your Wi-Fi can cast.
+- Tested with HQPlayer Desktop 6.3.1, the Android apps of QQ Music, Bilibili and NetEase Cloud Music, and AirPlay from an iPhone. Not tested with HQPlayer 5.
+- DLNA uses TCP port 18019 and UDP port 1900, AirPlay UDP port 5353 and the ports of its receiver, in the home network only; the installer asks once for all of them. The PIN does not cover casting: while it is on, anyone in your Wi-Fi can cast.
 
 ## Good to know
 - **Changing the profile restarts HQPlayer** (10–20 s). HQPlayer accepts the "load configuration" command only from Signalyst's own client, so HQP Remote does the same as *File → Import settings*. Filters, rates, EQ and convolutions inside a profile change without a restart; the sound only drops out for a moment.
@@ -183,7 +201,7 @@ Created from `config.example.json` by the installer. Run install.bat again after
 - Before the EQ is added, HQPlayer's settings and profiles are copied to `backup-eq-<date>` in HQPlayer's settings folder.
 
 ## Android app (optional)
-`HQPRemote-v1.0.1.apk` under Releases shows the same page and adds what a web page cannot do: power the PC on (Wake-on-LAN), a quick-settings tile and notifications for clipping, a lost DAC or too little speed. The source is in `android/`.
+`HQPRemote-v1.1.0.apk` under Releases shows the same page and adds what a web page cannot do: cast all sound of the phone, power the PC on (Wake-on-LAN), a quick-settings tile and notifications for clipping, a lost DAC or too little speed. The source is in `android/`.
 
 ## Uninstall
 Double-click **uninstall.bat**, then delete the folder. To take the EQ out of your profiles, copy the files from `backup-eq-<date>` back while HQPlayer is closed.
@@ -191,13 +209,11 @@ Double-click **uninstall.bat**, then delete the folder. To take the EQ out of yo
 ## Thank you, Jussi Laako
 HQP Remote only exists because of [HQPlayer](https://www.signalyst.com) by Jussi Laako (Signalyst), a truly great piece of software. This project is independent and not affiliated with Signalyst.
 
-<a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/christmas-2026.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/christmas-2026.jpg" width="60%" alt="Christmas poster 2026: HQP Remote 1.2.0, how the music travels from Roon through the Analog Workshop and HQPlayer to the DAC, and how to install it"></a>
-
 ## Credits and licences
 - Program: MIT, © Marcus17.
 - `spatial/`: measurements of dummy heads and control rooms by the University of York (Apache 2.0), Meta Reality Labs and TU Berlin (CC BY 4.0), TH Köln (CC BY-SA 3.0; the changed files stay under CC BY-SA 3.0) and MIT. Details in [spatial/CREDITS.txt](spatial/CREDITS.txt).
 - Headphone EQ: [OPRA](https://github.com/opra-project/OPRA), CC BY-SA 4.0, downloaded when you first open the headphone list.
-- `vst/`: the Analog Workshop is MIT too. The release zip brings plugins and libraries by others: Airwindows Consolidated, CHOW Tape Model and pedalboard (GPL-3.0), numpy (BSD). Versions, source code and photo credits: [vst/THIRD-PARTY.txt](vst/THIRD-PARTY.txt), [vst/photos/CREDITS.txt](vst/photos/CREDITS.txt). VST is a trademark of Steinberg Media Technologies GmbH.
+- `vst/`, `airplay/`: our own code is MIT too. The release zip brings programs and libraries by others: CHOW Tape Model and pedalboard (GPL-3.0), numpy (BSD), FFmpeg (LGPL), Shairport Sync (MIT and others), Cygwin (LGPL), OpenSSL (Apache 2.0). The binaural stage uses measurements of six dummy heads and a control room (CC BY-SA 3.0 and others). Versions, source code and credits: [vst/THIRD-PARTY.txt](vst/THIRD-PARTY.txt), [vst/photos/CREDITS.txt](vst/photos/CREDITS.txt). VST is a trademark of Steinberg Media Technologies GmbH; AirPlay and iPhone are trademarks of Apple Inc.
 - `fonts/`: see the licence files in that folder (SIL Open Font License).
 - `roon-ext/`: uses the Roon API packages by Roon Labs (Apache 2.0) and their dependencies `ws` and `node-uuid` (MIT).
 - The release zip contains unchanged copies of [Python](https://www.python.org) 3.13.17 (PSF licence) and [Node.js](https://nodejs.org) 26.13.1 (MIT and others); their licences are in `runtime/`.

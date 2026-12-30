@@ -49,4 +49,26 @@
     <string name="k_dac">Waiting for the DAC</string>
     <string name="k_schedule">Timer failed</string>
     <string name="k_ready">Start after power-on failed</string>
+
+    <string name="s_title">Phone sound to HQPlayer</string>
+    <string name="s_tile">Sound to HQP</string>
+    <string name="s_t_on">Casting · tap to stop</string>
+    <string name="s_t_wait">Waiting for sound · tap to stop</string>
+    <string name="s_t_off">Tap to start</string>
+    <string name="s_stop">Stop</string>
+    <string name="s_connecting">Connecting to the PC…</string>
+    <string name="s_plays">Casting, the phone itself is muted. The sound is a few seconds behind the picture.</string>
+    <string name="s_loud">Casting. This phone cannot be muted: its recording would be silent too.</string>
+    <string name="s_silent">Connected, no sound yet. Start playing; if something is playing, that app does not allow recording.</string>
+    <string name="s_quiet">Connected, silent at the moment.</string>
+    <string name="s_busy">The PC is playing other music. To switch to the phone, stop and start again.</string>
+    <string name="s_off">DLNA casting is off on the PC. Switch it on under “Cast from phone” on the first page.</string>
+    <string name="s_nohq">HQPlayer is not running on the PC.</string>
+    <string name="s_refused">HQPlayer did not accept it, trying again…</string>
+    <string name="s_old">HQP Remote on the PC is too old, please update it.</string>
+    <string name="s_other">Another phone started casting, this one has stopped.</string>
+    <string name="s_locked">Android stopped casting when the screen was locked. Unlock and tap here to start again.</string>
+    <string name="s_failed">Recording could not start: </string>
+    <string name="s_android10">Android 10 or later is needed.</string>
+    <string name="s_norec">No permission to record. Only the sound of other apps is recorded, never the microphone.</string>
 </resources>

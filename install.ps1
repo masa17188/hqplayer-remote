@@ -41,7 +41,7 @@ function Find-Python {
     }
 }
 $pyw = Find-Python
-if (-not $pyw) { Stop-Here 'Python is missing. Use HQP-Remote-v1.2.4.zip from the Releases page (it brings its own), or install Python 3.8 or newer from python.org.' '缺少 Python。请用 Releases 页面里的 HQP-Remote-v1.2.4.zip（自带 Python），或者从 python.org 安装 3.8 以上的版本。' }
+if (-not $pyw) { Stop-Here 'Python is missing. Use HQP-Remote-v1.3.0.zip from the Releases page (it brings its own), or install Python 3.8 or newer from python.org.' '缺少 Python。请用 Releases 页面里的 HQP-Remote-v1.3.0.zip（自带 Python），或者从 python.org 安装 3.8 以上的版本。' }
 Say '[1/4] Program files are complete' '[1/4] 程序文件完整' 'Green'
 
 # 3. an older copy that is still running
@@ -74,24 +74,35 @@ if ($busy) {
 }
 
 # 4. firewall, before the start: otherwise Windows shows a second question of its own
-# three rules, one question: the page, and for phone casting (off until it is switched on) its port and the search of the phone apps
-$casting = "$Name casting"; $search = "$Name casting search"
+# one question for all rules, all of them for the home network only: the page; phone casting (DLNA) with its port and the search of
+# the phone apps; AirPlay with its receiver and the search of iPhone, iPad and Mac (both are on from the start; the page has a switch for each)
+$casting = "$Name casting"; $search = "$Name casting search"; $airplay = "$Name AirPlay"; $airsearch = "$Name AirPlay search"
+$receiver = Join-Path $here 'airplay\shairport-sync.exe'
 function Test-One($title, $number, $program) {
     foreach ($r in @(Get-NetFirewallRule -DisplayName $title -ErrorAction SilentlyContinue | Where-Object { "$($_.Enabled)" -eq 'True' -and "$($_.Action)" -eq 'Allow' })) {
         if (($r | Get-NetFirewallPortFilter).LocalPort -contains "$number" -and (-not $program -or ($r | Get-NetFirewallApplicationFilter).Program -eq $program)) { return $true }
     }
     return $false
 }
-function Test-Rule { (Test-One $Name $port) -and (Test-One $casting $cast) -and (Test-One $search 1900 $pyw) }
+function Test-Air {
+    if (-not (Test-Path -LiteralPath $receiver)) { return $true }
+    (Test-One $airplay 'Any' $receiver) -and (Test-One $airsearch 5353 $pyw)
+}
+function Test-Rule { (Test-One $Name $port) -and (Test-One $casting $cast) -and (Test-One $search 1900 $pyw) -and (Test-Air) }
 $open = $NoFirewall -or (Test-Rule)
 if (-not $open) {
     Say '[2/4] Windows asks once for permission: choose Yes, so that your phone can connect (home network only)' '[2/4] Windows 会询问一次：请点"是"，手机才能连上（只允许家里的网络）' 'Cyan'
     $q = { param($s) $s -replace "'", "''" }
     $cmd = "Get-NetFirewallApplicationFilter -Program '$(& $q $pyw)' -ErrorAction SilentlyContinue | Get-NetFirewallRule | Where-Object { `$_.Action -eq 'Block' -and '$(& $q $pyw)' -like '*\runtime\python\*' } | Remove-NetFirewallRule; " +
-           "Remove-NetFirewallRule -DisplayName '$(& $q $Name)','$(& $q $casting)','$(& $q $search)' -ErrorAction SilentlyContinue; " +
+           "Remove-NetFirewallRule -DisplayName '$(& $q $Name)','$(& $q $casting)','$(& $q $search)','$(& $q $airplay)','$(& $q $airsearch)' -ErrorAction SilentlyContinue; " +
            "New-NetFirewallRule -DisplayName '$(& $q $Name)' -Direction Inbound -Action Allow -Protocol TCP -LocalPort $port -RemoteAddress LocalSubnet -Profile Any | Out-Null; " +
            "New-NetFirewallRule -DisplayName '$(& $q $casting)' -Direction Inbound -Action Allow -Protocol TCP -LocalPort $cast -RemoteAddress LocalSubnet -Profile Any | Out-Null; " +
            "New-NetFirewallRule -DisplayName '$(& $q $search)' -Direction Inbound -Action Allow -Protocol UDP -LocalPort 1900 -Program '$(& $q $pyw)' -RemoteAddress LocalSubnet -Profile Any | Out-Null"
+    if (Test-Path -LiteralPath $receiver) {
+        $cmd += "; Get-NetFirewallApplicationFilter -Program '$(& $q $receiver)' -ErrorAction SilentlyContinue | Get-NetFirewallRule | Where-Object { `$_.Action -eq 'Block' } | Remove-NetFirewallRule; " +
+                "New-NetFirewallRule -DisplayName '$(& $q $airplay)' -Direction Inbound -Action Allow -Program '$(& $q $receiver)' -RemoteAddress LocalSubnet -Profile Any | Out-Null; " +
+                "New-NetFirewallRule -DisplayName '$(& $q $airsearch)' -Direction Inbound -Action Allow -Protocol UDP -LocalPort 5353 -Program '$(& $q $pyw)' -RemoteAddress LocalSubnet -Profile Any | Out-Null"
+    }
     try { Start-Process powershell -Verb RunAs -Wait -WindowStyle Hidden -ArgumentList '-NoProfile', '-EncodedCommand', ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($cmd))) } catch {}
     $open = Test-One $Name $port
 }
@@ -111,6 +122,9 @@ Say '[4/4] Running' '[4/4] 已启动' 'Green'
 # 6. the page with the QR code
 $page = "http://127.0.0.1:$port/start"
 Write-Host ''
+# somebody who had switched casting off before an update keeps it off
+$off = $false; try { $pf = Get-Content -LiteralPath (Join-Path $here 'prefs.json') -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json; $off = $pf.cast -eq $false -and $pf.air -ne $true } catch {}
+if (-not $off) { Say '      Casting from the phone is on: choose "HQPlayer Phone" in a music app or in AirPlay. Anyone in your Wi-Fi can do that; to switch it off: first page, Cast from phone.' '      手机投歌已打开：在音乐 App 或隔空播放里选 "HQPlayer Phone"。连着你家 WiFi 的人都能投；要关掉，在首页的“手机投歌”里关。' }
 Say "Done. Scan the QR code in the browser with your phone. The same page: $page" "装好了。请用手机扫描浏览器里的二维码。随时可以再打开：$page" 'Cyan'
 if (-not $NoBrowser) { try { Start-Process $page } catch {} }
 exit 0

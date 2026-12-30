@@ -68,7 +68,7 @@
   body.busy:has(#abbox.sw) { opacity:1; }
   details.fold { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:0 14px; margin-bottom:12px; }
   .wsh { display:flex; align-items:center; gap:13px; padding:11px 14px; text-decoration:none; color:var(--text); } .wsh[hidden] { display:none; }
-  .wph { width:58px; height:58px; border-radius:50%; flex:none; background:#8885 url(/api/vst/photos/300b.jpg) center/cover; outline:1px solid var(--line); outline-offset:2px; } .wsh.off .wph { filter:grayscale(.85) opacity(.75); }
+  .wph { width:58px; height:58px; border-radius:50%; flex:none; background:var(--card,#8881) center/82% no-repeat; outline:1px solid var(--line); outline-offset:2px; } .wsh.off .wph { filter:grayscale(.85) opacity(.75); }
   .wtx { flex:1; min-width:0; } .wtx b { display:block; font-size:16px; } .wtx small { display:block; color:var(--dim); font-size:13px; line-height:1.45; }
   .wlamp { width:13px; height:13px; border-radius:50%; flex:none; border:1.5px solid #8d959e; background:radial-gradient(circle at 35% 30%,#fff,#d8d4c9 45%,#aaa598); } .wsh:not(.off) .wlamp { background:radial-gradient(circle at 36% 30%,#fff5d8,#ffb84a 42%,#d5730d); box-shadow:0 0 10px 2px rgba(255,166,48,.55); } .war { color:var(--dim); font-size:22px; }
   details.fold summary { list-style:none; padding:14px 0; font-weight:600; display:flex; cursor:pointer; gap:8px; }
@@ -79,7 +79,7 @@
   details.fold summary span { font-weight:400; font-size:13px; color:var(--dim); margin-left:auto; align-self:center; text-align:right; }
   .opt { display:flex; align-items:center; gap:10px; margin:0 0 10px; }
   .wideopt { flex-direction:column; align-items:stretch; gap:6px; } .opt.wideopt label { width:auto; }
-  #eco_st, #cast_st { flex:1; min-width:0; font-size:14px; text-align:right; } #ecorow, #castrow { margin-bottom:4px; } #eco_h, #cast_h { margin:0 0 14px; }
+  #l_droid { white-space:nowrap; } #eco_st, #cast_st, #air_st, #droid_st { flex:1; min-width:0; font-size:14px; text-align:right; } #ecorow, #castrow, #airrow, #droidrow { margin-bottom:4px; } #eco_h, #cast_h, #air_h, #droid_h { margin:0 0 14px; }
   .opt label { width:84px; flex:none; font-size:14px; color:var(--dim); }
   select, input[type=time] { flex:1; min-width:0; font:inherit; font-size:15px; color:var(--text); background:#24282c; border:1px solid var(--line);
            border-radius:10px; padding:10px 8px; color-scheme:dark; }
@@ -229,6 +229,12 @@
   .real { font-size:13px; color:var(--dim); margin-bottom:11px; line-height:1.5; overflow-wrap:anywhere; } .real b { color:var(--gold); font-weight:600; }
   .np { display:flex; gap:13px; align-items:center; } .np .tinfo b { display:block; font-size:16.5px; line-height:1.35; font-weight:600; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; } .np .tinfo #artist { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; } .np .tinfo small { font-size:13px; color:var(--dim); margin-top:3px; line-height:1.4; } .np .tinfo small:empty { display:none; } #track { margin:4px 0 13px; } #track #t_cover { width:88px; height:88px; border-radius:12px; }
   .pr { position:relative; height:5px; border-radius:4px; background:var(--line); margin:16px 2px 0; } .pr:after { content:""; position:absolute; inset:-13px 0; } .pr i { position:absolute; left:0; top:0; bottom:0; border-radius:4px; background:var(--shine); } .pr u { position:absolute; z-index:1; top:-6px; width:17px; height:17px; margin-left:-8px; border-radius:50%; background:var(--shine); border:2px solid #fff; box-sizing:border-box; box-shadow:0 1px 4px rgba(0,0,0,.35); } .pr.seek { touch-action:none; cursor:pointer; } .pr:not(.seek) u { display:none; }
+  :root { --wv1:#d3ab58; --wv0:#454b52; --wvr:#ff6457; --wvm:#ff9d2e; --wvl:#fff; } body.imp, body.champ { --wv1:#a8843f; --wv0:#d3ccba; --wvr:#d2342c; --wvm:#e07b12; --wvl:#5a4313; } body.imp.ag { --wv1:#64758d; --wv0:#c9cbcc; --wvl:#23272c; }
+  #t_pr.wv { height:40px; margin:12px 2px 0; background:none; box-shadow:none; border-radius:0; } #t_pr.wv i { display:none; } #t_pr svg { position:absolute; inset:0; width:100%; height:100%; }
+  #t_pr.wv u { display:block; top:-2px; width:2px; height:37px; margin-left:-1px; border:0; border-radius:1px; background:var(--wvl); box-shadow:none; } .w1 .wb { fill:var(--wv0); } .w2 .wb { fill:var(--wv1); } .wr { fill:var(--wvr); } .w1 .wr { opacity:.62; } .wm { fill:var(--wvm); }
+  #t_pr.wait u { animation:wtg 1.1s ease-in-out infinite alternate; } @keyframes wtg { from { opacity:1; } to { opacity:.25; } } @media (prefers-reduced-motion:reduce) { #t_pr.wait u { animation:none; opacity:.5; } }
+  .w1 { clip-path:inset(0 0 0 var(--p,0%)); } .w2 { clip-path:inset(0 calc(100% - var(--p,0%)) 0 0); } #t_pr.wv + .tm2 { margin-top:4px; }
+  .wl { display:flex; gap:12px; } .wl b { font-weight:400; } .wl b:before { content:""; display:inline-block; width:7px; height:7px; border-radius:2px; margin-right:5px; background:var(--wvr); } .wl b.m:before { background:var(--wvm); }
   .tm2 { display:flex; justify-content:space-between; font-size:12px; color:var(--dim); margin:9px 2px 0; font-variant-numeric:tabular-nums; }
   .tc { display:flex; justify-content:center; align-items:center; gap:18px; margin:2px 0 0; } .tc[hidden] { display:none; } .tc button, body.gold .tc button { background:none; border:0; box-shadow:none; padding:9px; min-height:0; color:var(--text); display:flex; } .tc button:disabled { opacity:.3; } .tc .pp, body.gold .tc .pp { width:52px; height:52px; padding:0; border-radius:50%; background:var(--shine); color:#fff; align-items:center; justify-content:center; box-shadow:0 3px 10px rgba(150,110,30,.35); }
   #t_cont { width:100%; margin-top:13px; display:flex; align-items:center; justify-content:center; gap:8px; } #t_cont[hidden] { display:none; }
@@ -406,6 +412,14 @@ body.champ input[type=number], body.champ .dlgbox input, body.champ select, body
 body.champ #toast { background:#26231d; color:#f3dfb4; border-color:#26231d; } body.champ #toast.err { color:#ffb3a3; border-color:var(--err); } body.champ .bar { background:#b9b09d; } body.champ .badge.play { border-color:#4faf7488; } body.champ .shbox, body.champ .dlgbox, body.champ .tipbox { border-radius:8px; } body.champ .shbox { border-radius:10px 10px 0 0; } body.champ .spark i { background:#ffb648; }
 body.champ .swt { background:#a89f8b; } body.champ .swt { border-radius:99px; } body.champ .swt.on { background:#26231d; } body.champ .card.first #mute, body.champ .card.first .pm { background:#151412; } body.champ .card.first .pl .g { color:#6cc58a; border-color:#4faf7488; } body.champ .card.first .pl .y { color:#ffb648; border-color:#ffb64888; } body.champ .card.first .pl .r { color:#ff8a73; border-color:#ff8a7388; } body.champ .kn circle { filter:saturate(.16) brightness(1.04); } body.champ .ptr { stroke:#26231d; } body.champ .tk.on { filter:none; } body.champ .hmeta .live { background:#ffb648; color:#1a1204; } body.champ #ears .chip { background:#fff; color:#2f2a20; } body.champ #ears .chip.dk { background:#23211d; color:#f1d27c; border-color:#3a362e; }
 
+
+/* no black panel, brushed gold for whatever is chosen (2026-12-30) */
+body.champ.champ :is(.gz button.on,.seg button.on,.tri button.on,.pz button.on,.start,.days button.on,.fpill .on,.fchs .on,.abbtns button.on,.dlgbtns button.go:not(.red)) { background:linear-gradient(135deg,#ecdcb0 0%,#cfae69 48%,#b08c48 100%) !important; color:#241e14 !important; border-color:#9c7a3c !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 2px rgba(60,44,14,.25); }
+body.champ.champ :is(.fpill .on small,.abbtns button.on small) { color:#4a3c20; } body.champ.champ .swt.on { background:#b08c48; } body.champ.champ #toast { background:#3a2f1e; }
+body.champ.champ .card.first { --card:#efe9dc; --field:#ebe5d8; --line:#b9b09d; --text:#26231d; --dim:#665f51; --gold:#7a5a22; --shine:#7a5a22; --ok:#2f7a4c; --err:#a83a26; color:var(--text); color-scheme:light; background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.16)); border-radius:8px; box-shadow:inset 0 0 0 1px #b3a88f,inset 0 1px 0 1px rgba(255,255,255,.75),0 1px 0 rgba(255,255,255,.7); }
+body.champ.champ .card.first button { background:linear-gradient(180deg,#f1ecdf,#dcd5c6); color:#26231d; border-color:#b0a58e; } body.champ.champ .card.first :is(#mute,.pm) { background:linear-gradient(180deg,#f1ecdf,#dcd5c6); color:#26231d; } body.champ.champ .card.first #mute.on { background:#a83a26; color:#fff; } body.champ.champ .card.first :is(.tc button:not(.pp),.pl button,#vol_b,.ch button,.sig) { background:none; }
+body.champ.champ .card.first :is(.pr i,.pr u) { background:#a8843f; } body.champ.champ .card.first .tc .pp { background:linear-gradient(135deg,#ecdcb0 0%,#cfae69 48%,#b08c48 100%); color:#241e14; } body.champ.champ .card.first input[type=range]::-webkit-slider-thumb { background:radial-gradient(circle at 36% 28%,#fff 0%,#E6D19C 26%,#C5A059 66%,#A6823F 100%); box-shadow:0 1px 3px rgba(60,44,14,.5); }
+body.champ.champ .card.first :is(.name,#song) { color:#26231d; text-shadow:0 1px 0 rgba(255,255,255,.6); } body.champ.champ .card.first .pl .g { color:#2f7a4c; } body.champ.champ .card.first .pl .y { color:#8f6424; border-color:#b8843588; } body.champ.champ .card.first .pl .r { color:#a83a26; }
   /* ===== white jade with brushed gold or brushed silver ===== */
 
 @font-face { font-family:"HQP Cinzel"; src:url(/font/cinzel.woff) format("woff"); font-weight:400 900; font-display:swap; }
@@ -454,21 +468,58 @@ body.imp .shbox { border-radius:10px 10px 0 0; background:radial-gradient(circle
 body.imp #toast { background:#fff; color:var(--text); border-color:var(--hair2); box-shadow:0 6px 18px rgba(74,63,44,.16); } body.imp #toast.err { color:var(--err); border-color:var(--err); } body.imp .bar { background:var(--rec); } body.imp .bar i, body.imp .spark i { background:var(--bar); } body.imp .dot { background:#c9c3b6; } body.imp .dot.up { background:var(--ok); } body.imp .dot.down { background:var(--err); }
 body.imp .rk, body.imp .hmeta .live { background:var(--metal); color:var(--ink); } body.imp .badge.play { border-color:#4A7A5E88; } body.imp #scenes .chip { border-radius:99px; background:#FAF8F4; border-color:var(--hair); } body.imp .credit { letter-spacing:.12em; font-size:11px; }
 @media (hover:hover) { body.imp .start:hover { filter:brightness(1.05); transform:translateY(-1px); } } @media (prefers-reduced-motion:reduce) { body.imp button { transition:none; } }
+
+/* one modern header for all themes */
+body h1.nh { --w1:#f7e2b0; --w2:#d9b872; --w3:#a98542; --w4:#e2c485; --tk:rgba(217,184,114,.55); --nd:#ffb648; --sub:var(--dim); }
+body.champ h1.nh { --w1:#b98f45; --w2:#8a6628; --w3:#5c4013; --w4:#a27a35; --tk:rgba(92,64,19,.42); --nd:#b5801f; } body.imp h1.nh { --w1:#9aa3ad; --w2:#6a737d; --w3:#363c44; --w4:#7b858f; --tk:rgba(70,78,88,.42); --nd:#2f6fb5; }
+body h1.nh #title#title { font:400 9.5px/1 "Segoe UI","MiSans","Noto Sans SC",system-ui,sans-serif; letter-spacing:0; text-indent:0; background:none; -webkit-text-fill-color:currentColor; color:var(--sub); text-shadow:none; filter:none; animation:none; } body h1.nh .wm { display:block; height:27px; width:200px; } body.champ h1.nh .wm,body.imp h1.nh .wm { filter:drop-shadow(0 1px 0 rgba(255,255,255,.85)); }
+h1.nh stop:nth-child(1) { stop-color:var(--w1); } h1.nh stop:nth-child(2) { stop-color:var(--w2); } h1.nh stop:nth-child(3) { stop-color:var(--w3); } h1.nh stop:nth-child(4) { stop-color:var(--w4); }
+body h1.nh #title#title .sub { font:500 9.5px/1 "Segoe UI","MiSans","Noto Sans SC",system-ui,sans-serif; letter-spacing:.42em; text-indent:0; color:var(--sub); -webkit-text-fill-color:currentColor; margin:0; padding:0; border:0; filter:none; } body h1.nh small#hqpver { font:400 11px/1.2 "Segoe UI","MiSans","Noto Sans SC",system-ui,sans-serif; letter-spacing:.02em; margin:0; }
+body h1.nh::before { display:none; }
+/* a tuner scale under the word mark */
+body h1.nh.nh { display:grid; grid-template-columns:auto 1fr; align-items:end; gap:0; margin:14px 2px 18px; padding:0 0 31px; position:relative; background:repeating-linear-gradient(90deg,var(--tk) 0 1px,transparent 1px 7px) left bottom 17px/100% 5px no-repeat,repeating-linear-gradient(90deg,var(--tk) 0 1px,transparent 1px 35px) left bottom 17px/100% 10px no-repeat; }
+body h1.nh.nh::after { content:""; position:absolute; bottom:15px; left:62%; width:2px; height:15px; border-radius:1px; background:var(--nd); box-shadow:0 0 7px var(--nd); } body h1.nh.nh #title#title .sub { position:absolute; left:0; bottom:0; } body h1.nh.nh small#hqpver { position:absolute; right:0; bottom:0; }
+/* the silver card in the same modern hand: plain letters, plain corner marks */
+body.imp .name { font-family:"Segoe UI","MiSans","Noto Sans SC",system-ui,sans-serif; font-size:22px; font-weight:300; letter-spacing:.01em; background:none; color:var(--text); -webkit-text-fill-color:currentColor; filter:none; }
+body.imp .card.first::before, body.imp details.fold[open]::before, body.imp .dlgbox::before { border-image:none; border:0; background:linear-gradient(var(--dp),var(--dp)) 0 0/14px 1px,linear-gradient(var(--dp),var(--dp)) 0 0/1px 14px,linear-gradient(var(--dp),var(--dp)) 100% 0/14px 1px,linear-gradient(var(--dp),var(--dp)) 100% 0/1px 14px,linear-gradient(var(--dp),var(--dp)) 0 100%/14px 1px,linear-gradient(var(--dp),var(--dp)) 0 100%/1px 14px,linear-gradient(var(--dp),var(--dp)) 100% 100%/14px 1px,linear-gradient(var(--dp),var(--dp)) 100% 100%/1px 14px; background-repeat:no-repeat; inset:7px; }
+/* silver and gold share one layout: everything starts at the left */
+body.imp .sysh, body.imp .eqh, body.imp #eq_h1, body.imp #eq_h0 { text-align:left; justify-content:flex-start; } body.imp .sysh::before, body.imp .eqh::before { display:none; } body.imp .sysh { padding-left:2px; font-family:"HQP Serif SC","Noto Serif SC","Source Han Serif SC","Songti SC",serif; }
+body.imp .card.first { padding:22px 15px 18px; } body.imp h1.nh { margin-left:2px; margin-right:2px; }
+
+/* 2026-12-30: a lower first card, the Tone Lab tag, one frame for setups and settings */
+body .card.first .name { font-size:17px; line-height:1.35; margin:0 0 3px; } body .card.first .real { margin-bottom:9px; font-size:12.5px; } body .card.first #track { margin:2px 0 10px; } body .card.first #track #t_cover#t_cover { width:72px; height:72px; } body .card.first .np .tinfo b { font-size:15.5px; }
+body .card.first #t_cont { padding:10px !important; font-size:15.5px; min-height:0; margin-top:10px; } body .card.first .mus { margin-bottom:10px; } body .card.first .mus button { padding:8px 2px; } body .card.first .chain { padding:10px 0 8px; } body .card.first .vol { margin-top:9px; }
+body.imp .card.first { padding:16px 15px 14px; } body.imp .card.first::before { inset:5px; background-size:9px 1px,1px 9px,9px 1px,1px 9px,9px 1px,1px 9px,9px 1px,1px 9px; }
+.wh { display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .wtag { font-style:normal; font-size:10.5px; line-height:1; letter-spacing:.04em; color:var(--dim); border:1px solid var(--line); border-radius:99px; padding:3px 7px; white-space:nowrap; }
+body .card.setbox { padding:0 14px; } body .card.setbox > details.fold.fold { border:0; border-radius:0; background:none; box-shadow:none; margin:0; padding:0; } body .card.setbox > details.fold.fold + details.fold.fold { border-top:1px solid var(--line); } body .card.setbox > details.fold.fold[open] { padding-bottom:14px; } body .card.setbox > details.fold.fold[open]::before { display:none; }
+body.champ.champ .card.setbox, body.champ.champ .card.wsh { background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.16)); border-radius:8px; box-shadow:inset 0 0 0 1px #b3a88f,inset 0 1px 0 1px rgba(255,255,255,.75),0 1px 0 rgba(255,255,255,.7); }
+#scenes { margin-bottom:12px; } body .card.setbox > details.fold.fold > summary { padding:13px 0; } body .card.setbox > details.fold.fold > summary > span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+body.imp :is(.feat b,details.fold > summary > b:first-child,.eqnow b,.shtop b,.fcard b) { font-family:"Segoe UI","MiSans","Noto Sans SC",system-ui,sans-serif; font-weight:600; letter-spacing:.02em; } body.imp details.fold > summary > b:first-child { font-size:15.5px; letter-spacing:.02em; }
+
+.whow { margin-top:1px; } .csteps { margin:4px 0 12px; padding-left:20px; font-size:14px; line-height:1.6; } .csteps li { padding-left:3px; } .csteps li::marker { color:var(--dim); } .csteps[hidden] { display:none; }
+/* 科学HIFI: one accent = working, grey = off, amber = attention, red = clipping or a fault */
+body.sci{--bg:#0B1016;--card:#121A23;--line:#273442;--text:#E8EEF4;--dim:#93A3B3;--gold:#5CC8EC;--ok:#6CCF92;--err:#FF6B5E;--shine:linear-gradient(115deg,#2A93BC,#A6E6FA 45%,#5CC8EC);--cc:#18222D;--ccon:linear-gradient(#18222D,#18222D);--wv1:#5CC8EC;--wv0:#273442;--wvr:#FF5A4D;--wvm:#FFB02E;--wvl:#fff;background:#0B1016}
+body.sci h1.nh{--w1:#A6E6FA;--w2:#5CC8EC;--w3:#2A93BC;--w4:#5CC8EC;--tk:rgba(92,200,236,.5);--nd:#FFB02E}
+body.sci .seg button.on{background:#18222D;color:#5CC8EC;box-shadow:inset 0 0 0 1px rgba(92,200,236,.55)}body.sci .days button.on{background:#18222D}body.champ #eq_by .on.no,body.imp #eq_by .on.no{background:rgba(255,255,255,.72)!important;color:inherit!important;border-color:transparent!important;box-shadow:inset 0 0 0 1px rgba(90,80,60,.22)!important}body.sci .seg button.on.no{color:#E8EEF4;box-shadow:inset 0 0 0 1px #3A4857}
+body.sci .tile{background:#18222D;color:#E8EEF4}body.sci #ears .tile{background:#DCE3EA}body.sci .feat .tile:not(.dk) img{filter:grayscale(1) invert(1) contrast(1.5);mix-blend-mode:screen}
+body.sci svg [stroke="#c08f2c"]{stroke:#5CC8EC}body.sci svg [fill="#c08f2c"]{fill:#5CC8EC}body.sci svg [stroke="#d9a83f"]{stroke:#5CC8EC}body.sci svg [fill="#d9a83f"]{fill:#5CC8EC}body.sci svg [stroke="#b8862a"]{stroke:#5CC8EC}body.sci svg [fill="#b8862a"]{fill:#5CC8EC}body.sci svg [stroke="#d0a548"]{stroke:#5CC8EC}body.sci svg [fill="#d0a548"]{fill:#5CC8EC}body.sci svg [stroke="#f0cf6e"]{stroke:#5CC8EC}body.sci svg [fill="#f0cf6e"]{fill:#5CC8EC}body.sci .tile svg g[fill="#fff"]{fill:#18222D}body.sci .wave i,body.sci .dots .f{background:#5CC8EC}body.sci .dots .c{border-color:#5CC8EC}body.sci .ring .go{stroke:#5CC8EC}
+body.sci .start{background:rgba(92,200,236,.14);color:#A6E6FA;box-shadow:inset 0 0 0 1px rgba(92,200,236,.6)}body.sci .wlamp{background:#080C11;border-color:#66778A}body.sci .wsh:not(.off) .wlamp{background:radial-gradient(circle at 36% 30%,#fff,#5CC8EC 45%,#2A93BC);border-color:#5CC8EC;box-shadow:0 0 10px 2px rgba(92,200,236,.5)}
+body.sci .hmeta #h_fmt{color:#A6E6FA}body.sci .cc.on{box-shadow:0 0 20px rgba(92,200,236,.35)!important}body.sci .pin{border-color:#5CC8EC}body.sci .pend{border-color:#6A5222;color:#FFB84D}
 </style>
 </head>
 <body>
-<h1><span id="title">HQP Remote</span><small id="hqpver"></small></h1>
-<div class="seg themeseg" id="theme"><button data-th="">科学HIFI</button><button data-th="gold">金装脑放</button><button data-th="champ">香槟金</button><button data-th="impag">白玉银</button></div>
+<h1 class="nh"><span id="title">HQP Remote</span><small id="hqpver"></small></h1>
+<div class="seg themeseg" id="theme"><button data-th="impag">银 Ag 47</button><button data-th="">科学HIFI</button><button data-th="champ">金 Au 79</button></div>
 <script>
 (function () {
   const meta = document.querySelector('meta[name="theme-color"]');
   function applyTheme(th) {
-    for (const [k, on] of [["gold", th === "gold"], ["champ", th === "champ"], ["imp", th === "imp" || th === "impag"], ["ag", th === "impag"]]) document.body.classList.toggle(k, on);
-    if (meta) meta.content = { gold:"#f8f6f2", champ:"#e6e0d3", imp:"#F4F2EC", impag:"#F3F3F0" }[th] || "#111315";
+    for (const [k, on] of [["gold", th === "gold"], ["champ", th === "champ"], ["imp", th === "imp" || th === "impag"], ["ag", th === "impag"], ["sci", !th]]) document.body.classList.toggle(k, on);
+    if (meta) meta.content = { gold:"#f8f6f2", champ:"#e6e0d3", imp:"#F4F2EC", impag:"#F3F3F0" }[th] || "#0B1016";
     for (const b of document.getElementById("theme").children) b.className = (b.dataset.th === th) ? "on" : "";
   }
-  if (!(new URLSearchParams(location.search).get("lang") || navigator.language || "").toLowerCase().startsWith("zh")) { const bs = document.getElementById("theme").children; bs[0].textContent = "Scientific HiFi"; bs[1].textContent = "Gold & Marble"; bs[2].textContent = "Champagne"; bs[3].textContent = "Jade & Silver"; for (const b of bs) b.style.flexBasis = "40%"; }
-  applyTheme(localStorage.getItem("theme") || "");
+  if (!(new URLSearchParams(location.search).get("lang") || navigator.language || "").toLowerCase().startsWith("zh")) { const bs = document.getElementById("theme").children; bs[0].textContent = "Silver Ag 47"; bs[1].textContent = "Scientific HiFi"; bs[2].textContent = "Gold Au 79"; }
+  const was = localStorage.getItem("theme"); applyTheme(was === null || !["", "champ", "impag"].includes(was) ? "impag" : was);     // silver unless something else was chosen; the marble theme is gone
   document.getElementById("theme").onclick = e => {
     const th = e.target.dataset && e.target.dataset.th; if (th === undefined) return;
     localStorage.setItem("theme", th); applyTheme(th);
@@ -476,7 +527,7 @@ body.imp .rk, body.imp .hmeta .live { background:var(--metal); color:var(--ink);
 })();
 </script>
 
-<div class="card first">
+<div class="card first"><div class="disp">
   <div class="hd"><div class="name" id="cur">…</div><button class="chg" id="chg" hidden></button></div>
   <div class="real" id="real" hidden></div>
   <div class="row" id="st_row"><span id="out" class="dimt">—</span><span id="st" class="badge">—</span></div>
@@ -487,9 +538,10 @@ body.imp .rk, body.imp .hmeta .live { background:var(--metal); color:var(--ink);
   <div id="track" hidden>
     <div class="np"><img id="t_cover" alt="" hidden><div class="tinfo"><b id="song"></b><small id="artist"></small><small id="t_sub"></small></div></div>
     <button class="sig" id="sig" hidden></button>
-    <div id="t_prog"><div class="pr" id="t_pr"><i id="pos"></i><u id="t_knob"></u></div><div class="tm2"><span id="t_l"></span><span id="t_r"></span></div></div>
+    <div id="t_prog"><div class="pr" id="t_pr"><i id="pos"></i><u id="t_knob"></u></div><div class="tm2"><span id="t_l"></span><span class="wl" id="t_wl"></span><span id="t_r"></span></div></div>
     <div class="tc" id="t_tc"><button id="t_prev"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 5v14M19 5L9 12l10 7z"/></svg></button><button class="pp" id="t_pp"></button><button id="t_next"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button></div>
     <button class="start" id="t_cont"></button>
+  </div>
   </div>
   <div class="warn soft" id="t_pair" hidden></div>
   <div class="mus" id="t_mus" hidden><button data-t="queue"></button><button data-t="lib"></button><button data-t="tracks"></button></div>
@@ -514,9 +566,27 @@ body.imp .rk, body.imp .hmeta .live { background:var(--metal); color:var(--ink);
 
 <div class="chips" id="scenes"></div>
 
-<div id="groups"></div>
+<a class="card wsh" id="wsh" href="/vst" hidden><span class="wph" id="w_ph"></span><span class="wtx"><span class="wh"><b id="w_t"></b><i class="wtag" id="w_g"></i></span><small id="w_s"></small><small id="w_h" class="whow" hidden></small></span><i class="wlamp" id="w_l"></i><span class="war">›</span></a>
 
-<a class="card wsh" id="wsh" href="/vst" hidden><span class="wph" id="w_ph"></span><span class="wtx"><b id="w_t"></b><small id="w_s"></small></span><i class="wlamp" id="w_l"></i><span class="war">›</span></a>
+<div class="card setbox" id="castbox" hidden>
+<details class="fold" id="castd">
+  <summary><b id="l_cd"></b><span id="cast_sum"></span></summary>
+  <div id="droidbox" hidden><div class="opt" id="droidrow"><label id="l_droid"></label><span id="droid_st"></span><button class="swt" id="droid" role="switch"></button></div>
+  <div class="hint" id="droid_h"></div></div>
+  <div class="opt" id="castrow"><label id="l_cast"></label><span id="cast_st"></span><button class="swt" id="cast" role="switch"></button></div>
+  <ol class="csteps" id="cast_n"></ol>
+  <div class="hint" id="cast_h"></div>
+  <div id="airbox" hidden><div class="opt" id="airrow"><label id="l_air"></label><span id="air_st"></span><button class="swt" id="air" role="switch"></button></div>
+  <ol class="csteps" id="air_n"></ol><div class="hint" id="air_h"></div></div>
+</details>
+</div>
+
+<div class="card setbox">
+<details class="fold" id="sysd">
+  <summary><b id="l_sys"></b><span id="sys_sum"></span></summary>
+  <div id="groups"></div>
+</details>
+
 
 <details class="fold" id="dsp">
   <summary><b id="l_dsp"></b><span id="dsp_sum"></span></summary>
@@ -527,6 +597,7 @@ body.imp .rk, body.imp .hmeta .live { background:var(--metal); color:var(--ink);
   <div class="fbtn"><button id="fx_prev"></button><button id="fx_all"></button></div>
   <div class="hint" id="l_hint"></div>
 </details>
+</div>
 
 <details class="fold" id="eqbox" hidden>
   <summary><b id="l_eq"></b><span id="eq_sum"></span></summary>
@@ -666,8 +737,6 @@ body.imp .rk, body.imp .hmeta .live { background:var(--metal); color:var(--ink);
   <div class="btnrow"><button id="hqpstop"></button></div>
   <div class="opt" id="ecorow"><label id="l_eco"></label><span id="eco_st"></span><button class="swt" id="eco" role="switch"></button></div>
   <div class="hint" id="eco_h"></div>
-  <div class="opt" id="castrow" hidden><label id="l_cast"></label><span id="cast_st"></span><button class="swt" id="cast" role="switch"></button></div>
-  <div class="hint" id="cast_h" hidden></div>
   <div class="opt"><label id="l_ready"></label><select id="r_mode"></select></div>
   <div class="opt"><label id="l_rprof"></label><select id="r_prof"></select></div>
   <div class="hint" id="l_phint"></div>
@@ -721,17 +790,17 @@ const T = ZH ? {
    switching:"正在切换，HQPlayer 重启中（约 10–20 秒）…",
   done:"已切换：", pin:"请输入 PIN 码", offline:"连不上电脑（电脑关机，或手机不在同一个 WiFi）",
   hqp_down:"电脑在线，但 HQPlayer 没有运行", none:"HQPlayer 里还没有保存的配置",
-  cBySrc:"按音源自动选", muAgain:"列表已刷新，请再点一次", dsp:"播放设置", rateAuto:"自动", really:"实际：", muT:"Roon 音乐", muTab_log:"记录", muNextB:"下一首播放", muQueB:"加到队列末尾", muRadB:"以此开始电台", muNextS:"下一首播放：", muQueS:"已加到队列：", muPlayB:"播放", muShufB:"随机", muDots:"更多", tkBlind:"盲听", tkPick:"请先在这里选好不同的 A 和 B，再点试音曲的“盲听”。", tkBlindQ:"循环“{n}”这一段，盲听比较 A：{a} 和 B：{b}。现在开始吗？", lgHint:"听过 20 秒以上的曲子会记在这里。切趾超过 {n} 次的标成金色，适合用切趾滤波器；有削波的标成红色。", lgEmpty:"还没有记录。听过 20 秒以上的曲子会自动记下来。", lgApod:"切趾 {n} 次", lgApodA:"切趾最多 {n} 次", lgClip:"削波 {n} 次", lgNoClip:"无削波", lgTimes:"听过 {n} 遍", lgClear:"清空记录", lgClearQ:"清空全部播放记录？不能恢复。", muTab_queue:"队列", muTab_lib:"曲库", muTab_tracks:"试音曲", muAlb:"专辑", muArt:"歌手", muPl:"歌单", muGen:"流派", muComp:"作曲家", muRad:"网络电台", muAll:"全部", muQ:"搜索歌曲、专辑、歌手", muFind:"输入名字搜索，或点上面的分类。选中后在 HQPlayer 播放。", muWait:"正在读取…", muSent:"已交给 Roon", muBack:"‹ 返回", muMore:"显示更多", muShuf:"随机", muLoop:"循环", muOne:"单曲循环", muEmpty:"队列是空的", muPlay:"播放：", phNoHit:"没有找到", nextStep:"下一步", pairHint:"Roon 等你允许：打开 Roon → 设置 → 扩展，在 HQP Remote 旁边点“启用”。",
+  cBySrc:"按音源自动选", muAgain:"列表已刷新，请再点一次", dsp:"HQ参数设置", rateAuto:"自动", really:"实际：", muT:"Roon 音乐", muTab_log:"记录", muNextB:"下一首播放", muQueB:"加到队列末尾", muRadB:"以此开始电台", muNextS:"下一首播放：", muQueS:"已加到队列：", muPlayB:"播放", muShufB:"随机", muDots:"更多", tkBlind:"盲听", tkPick:"请先在这里选好不同的 A 和 B，再点试音曲的“盲听”。", tkBlindQ:"循环“{n}”这一段，盲听比较 A：{a} 和 B：{b}。现在开始吗？", lgHint:"听过 20 秒以上的曲子会记在这里。切趾超过 {n} 次的标成金色，适合用切趾滤波器；有削波的标成红色。", lgEmpty:"还没有记录。听过 20 秒以上的曲子会自动记下来。", lgApod:"切趾 {n} 次", lgApodA:"切趾最多 {n} 次", lgClip:"削波 {n} 次", lgNoClip:"无削波", lgTimes:"听过 {n} 遍", lgClear:"清空记录", lgClearQ:"清空全部播放记录？不能恢复。", muTab_queue:"队列", muTab_lib:"曲库", muTab_tracks:"试音曲", muAlb:"专辑", muArt:"歌手", muPl:"歌单", muGen:"流派", muComp:"作曲家", muRad:"网络电台", muAll:"全部", muQ:"搜索歌曲、专辑、歌手", muFind:"输入名字搜索，或点上面的分类。选中后在 HQPlayer 播放。", muWait:"正在读取…", muSent:"已交给 Roon", muBack:"‹ 返回", muMore:"显示更多", muShuf:"随机", muLoop:"循环", muOne:"单曲循环", muEmpty:"队列是空的", muPlay:"播放：", phNoHit:"没有找到", nextStep:"下一步", pairHint:"Roon 等你允许：打开 Roon → 设置 → 扩展，在 HQP Remote 旁边点“启用”。",
   tkPhone:"手机投放的歌存不了，试音曲只能存 Roon 里的歌", tkAdd:"＋ 把正在放的这首存为试音曲", tkNote:"从 {n} 开始存。写个备注，比如“人声齿音”“低频下潜”", tkNoteL:"存下循环片段 {n}。写个备注，比如“人声齿音”“低频下潜”", tkSave:"保存", tkLoop:"播放时循环这一段", tkEmpty:"还没有试音曲。播放到想用的地方，点上面的按钮存下来；在盲听里选好循环片段再存，会连片段一起记住。", tkFind:"正在 Roon 里找这首…", tkName:"备注", tkRange:"起点和终点，比如 1:20-1:45；只写起点就从那里放到结束", tkBad:"时间要写成 1:20 或 1:20-1:45",
   saveAs:"另存为新配置", saveAsQ:"把现在的模式、滤波器、调制器和采样率存成一个新配置，原来的配置不变。名称：", saveAsB:"保存", saveAsOk:"已存为：", cPhOff:" 校正关",
   gloss:{ apod:["切趾","很多 CD 在制作时用了很陡的滤波器，在 22 kHz 附近留下振铃。HQPlayer 每发现一处就加 1。数字大说明这张录音有这个问题，不是你的系统有问题。用切趾滤波器可以一起清掉；打勾表示现在的滤波器已经在处理。"], speed:["速率","HQPlayer 处理音乐的速度。1× 表示刚好来得及，低于 1.1× 可能断音。数字越大余量越多，不代表音质更好。"], clip:["削波","信号超过了最大值被削平的次数，会失真。出现时把音量或 EQ 降低 1–2 dB。"],
     source:["音源","录音本来的格式。44.1/16 是 CD 规格：每秒 44100 个采样，每个 16 位。"], tone:["音色","你加在声音上的调整：耳机校准、EQ、空间音效或房间卷积。“原声”表示没有调整。"], filter:["滤波（升频滤波器）","把低采样率的音乐升到很高的采样率时，用来补出中间的点。不同滤波器在瞬态和细节上各有取舍，是 HQPlayer 对声音影响最大的选择之一。"], f1:["1x 和 Nx","1x 用于 44.1 和 48 kHz 的音乐，也就是 CD 和大多数流媒体。Nx 用于 88.2 kHz 以上的高清音乐。"], mod:["调制器","把音乐变成 DSD（一位流）的算法。名字里带 EC 的更精确，也更吃性能。"], shape:["整形（噪声整形）","输出 PCM 时，把舍入产生的微小噪声移到人耳听不到的高频。LNS15 适合 768 kHz 这类高采样率。"], dac:["解码器和 DAC 校正","把数字信号变成模拟声音的设备。DAC 校正是 HQPlayer 按这款解码器的实测误差做的补偿。"] },
-   changedB:"已改动", asProfile:"和配置一致", lastAt:"上次播放到 {n}", goOn:"继续播放", dacW:"等待解码器 · {n} · 点一下取消", dacWT:"5 分钟内连上解码器，就会自动开始播放", dacName:"解码器", playB:"播放", phFrom:"来自手机投放", phStart:"从头播放", phWait:"等手机送来下一首…", arc:{ t:"音源档案", src:"音源", dyn:"动态", room:"余量", look:"真伪", lossy:"有损", ll:"无损格式", none:"未分析", clean:"未见异常", doubt:"存疑", fake:"像有损", up:"像升频", pad:"实为 {n} bit",
+   changedB:"已改动", asProfile:"和配置一致", lastAt:"上次播放到 {n}", goOn:"继续播放", dacW:"等待解码器 · {n} · 点一下取消", dacWT:"5 分钟内连上解码器，就会自动开始播放", dacName:"解码器", wvClip: "录音削波", wvHarsh: "刺耳", wvBoom: "轰", playB:"播放", phFrom:"来自手机投放", phStart:"从头播放", phWait:"等手机送来下一首…", arc:{ t:"音源档案", src:"音源", dyn:"动态", room:"余量", look:"真伪", lossy:"有损", ll:"无损格式", none:"未分析", clean:"未见异常", doubt:"存疑", fake:"像有损", up:"像升频", pad:"实为 {n} bit",
     hLossy:"有损音源，{n}", hFake:"标着无损，但像是有损转来的", hUp:"标着高解析，内容像是 CD 分辨率", hPad:"标着 {n}，实际只有 {m}", hDoubt:"无损文件，高频有疑点", hClean:"无损", hNone:"还没有分析", hWait:"正在分析…",
     dr:["动态压得很重","动态压得较重","动态中等","动态好","动态很大"], rooms:["余量不够","余量偏少","余量充足"], sep:"，", s1:"来源", s2:"母带", s3:"高频",
     file:"文件", mono:"单声道", rate:"平均码率", vbr:"（可变）", real:"实际位深", sum:"数据校验", sumY:"通过，数据完整", sumN:"没通过，文件可能不完整", sum0:"文件里没有校验码", way:"交给 HQPlayer", wayY:"原样，未转码", wayN:"转成 24 bit WAV",
     drL:"0 压得很重", drR:"20 动态很大", lufs:"平均响度", tp:"真峰值", roomV:"音量 {n} dB 时的余量", roomE:"没算 EQ 和卷积的增益", down:"建议音量不高于 {n} dB，否则最响处可能削波。", busy:"歌曲开始几秒后才计算，不影响播放。",
-    nClean:"高频自然延伸，没有发现截断。由 256k AAC 这类高码率文件转来的认不出来，所以只写“未见异常”。", nDoubt:"{n} kHz 附近有一道切口。320k MP3 会这样，有些母带自己也会在这里滤掉高频，两者分不清。", nFake:"高频在 {n} kHz 像被一刀切断，这是 MP3 或 AAC 的特征，老的广播录音偶尔也会这样。建议换一个版本听。", nUp:"{n} kHz 以上几乎没有内容，听到的和 CD 差不多。可能是升频来的，也可能录音就到这里。", nLossy:"有损格式会丢掉一部分细节，高频常常被切掉。", curve:"高频曲线" }, phApps:{ QQ:"QQ 音乐", NetEase:"网易云音乐", Bilibili:"哔哩哔哩", Kugou:"酷狗音乐", Kuwo:"酷我音乐" }, pauseB:"暂停", nextB:"下一首", prevB:"上一首", volMax:"上限 {n} dB",
+    nClean:"高频自然延伸，没有发现截断。由 256k AAC 这类高码率文件转来的认不出来，所以只写“未见异常”。", nDoubt:"{n} kHz 附近有一道切口。320k MP3 会这样，有些母带自己也会在这里滤掉高频，两者分不清。", nFake:"高频在 {n} kHz 像被一刀切断，这是 MP3 或 AAC 的特征，老的广播录音偶尔也会这样。建议换一个版本听。", nUp:"{n} kHz 以上几乎没有内容，听到的和 CD 差不多。可能是升频来的，也可能录音就到这里。", nLossy:"有损格式会丢掉一部分细节，高频常常被切掉。", curve:"高频曲线" }, phAir:"AirPlay · 在手机上操作", phDroid:"安卓手机的声音 · 在手机上操作", phApps:{ QQ:"QQ 音乐", NetEase:"网易云音乐", Bilibili:"哔哩哔哩", Kugou:"酷狗音乐", Kuwo:"酷我音乐" }, pauseB:"暂停", nextB:"下一首", prevB:"上一首", volMax:"上限 {n} dB",
   cSrc:"音源", cTone:"音色", cFil:"滤波", cMod:"调制", cShape:"整形", cDac:"解码器", cIdle:"没有播放", cRoon:"来自 Roon", cConv:"房间卷积", cOk:"正常", cReady:"已就绪", cOff:"没连上", cBusy:"被占用", cBridge:"网桥不在", cCorr:"已启用 DAC 校正",
   pSpd:"速率 {n}×", pSlow:" · 会断音", pApod:"切趾 {n}", pApodOk:"已处理", pClip:"削波 {n}",
   apodQ:"这首录音里有 {n} 处需要切趾滤波器来处理。HQPlayer 建议一首超过 10 处就用切趾滤波器。换成 {f} 吗？", apodYes:"换", apodInfo:"切趾计数：录音里需要切趾滤波器处理的地方。超过 10 而滤波器不合适时会提醒你", clipTip:"有削波：把音量或 EQ 降低 1–2 dB", clipNone:"没有削波",
@@ -741,7 +810,7 @@ const T = ZH ? {
   eqWhy:{ orchestra:"低音更有分量，高处更通透，大编制更有规模感", strings:"琴身更厚，琴弦不刺耳，久听不累", piano:"低音区更稳，琴身更饱满，触键更清楚", opera:"人声退后一点，舞台更宽、更有空间", chanson:"人声更靠前，减少胸腔的浑浊", jazz:"整体更暖，贝斯更松，铜管不刺耳",
     folk:"琴身更饱满，拨弦更清亮，低音不抢", canto:"补上老录音缺的低音和厚度，压住刺耳的齿音", mandopop:"人声更清楚，齿音更少", pop:"低音更有劲，中低音更干净，人声更突出", rock:"鼓和贝斯更有冲击力，镲片更亮，减少闷", live:"低音更有力，减少浑浊，声场更宽",
     early_cd:"早期 CD 偏薄偏亮，这里补厚一点、调暖一点", historic:"老录音：合成单声道，滤掉低频杂音，减少嘶声", night:"小音量时耳朵听不清低音和高音，补回来" },
-  eqMusic:"音乐类型", eqMore:"精细调节", eqSpaceS:"人声更居中，或加一点音乐厅", eqFixS:"老录音、早期 CD 的专用修正", eqWayS:"夜间音量、声场宽窄、口味", eqNowPh:"没有加音色 EQ，只有耳机校准在起作用", eqSpace:"空间音效", headCalc:"公式头", headN:["MIT 1994","KU 100","HATS","FABIAN","KEMAR","HMS II.3","KU 100 戴 K1000","KU 100 戴头盔","KU 100 戴棒球帽","KU 100 戴 VR 眼镜","WDR 1 号 · Genelec","WDR 7 号 · B&W"], eaOff:"没有打开，点进来选一只耳朵", eaNow:"现在：{n} · {m}", eaLv:"越强，听到的房间越多。点一张卡片马上换，播放中会短暂断音。",
+  eqMusic:"音乐类型", eqMore:"精细调节", eqSpaceS:"人声更居中，或加一点音乐厅", eqFixS:"老录音、早期 CD 的专用修正", eqWayS:"夜间音量、声场宽窄、口味", eqNowPh:"没有加音色静态EQ，只有耳机校准在起作用", eqSpace:"空间音效", headCalc:"公式头", headN:["MIT 1994","KU 100","HATS","FABIAN","KEMAR","HMS II.3","KU 100 戴 K1000","KU 100 戴头盔","KU 100 戴棒球帽","KU 100 戴 VR 眼镜","WDR 1 号 · Genelec","WDR 7 号 · B&W"], eaOff:"没有打开，点进来选一只耳朵", eaNow:"现在：{n} · {m}", eaLv:"越强，听到的房间越多。点一张卡片马上换，播放中会短暂断音。",
   eaH:[["殿堂五耳","按公开听音测试排名"],["大师控制室","真实房间实录，不是计算"],["趣味馆","科学家真的这样测过"]], eaWorn:["给 KU 100 戴上……","科隆工大 2019 年的真实实验"],
   ears:{ 2:["KU 100","录音棚里的传奇","柏林出品，人头录音最常用的标杆。约克大学实测，听音乐首选。","约克大学听感测试：最受欢迎"], 5:["KEMAR","1972 年起的科研元老","按成人平均身材做的假人，带肩膀和胸膛。约克大学实测。","听感测试紧随其后 · 定位错误 38.5%"], 3:["HATS","丹麦声学测量名门","手机和耳机实验室的常客。由 Meta 的声学实验室测量。","同类 4128 定位错误 42.1%"], 6:["HMS II.3","德国汽车工业的耳朵","工程师用它听车厢噪声，同系型号在测试里距离判断最准。科隆工大实测。","同系 HMS II 定位错误 46.7%"], 4:["FABIAN","柏林工大的“真人替身”","柏林工大自制，脖子会自己转，专门用来录真实空间。","没有参加这两次测试，未排名"],
     11:["WDR 1 号控制室","德国科隆电台","坐进德国广播电台的混音位，听一对 Genelec 8260。","科隆工大用 KU 100 在现场录下"], 12:["WDR 7 号控制室","德国科隆电台","同一家电台，换成发烧友熟悉的 B&W 803D。","科隆工大用 KU 100 在现场录下"],
@@ -753,7 +822,7 @@ const T = ZH ? {
   phAbout:"OPRA 是开放的、由社区维护的耳机资料和 EQ 校准库，数据授权 CC BY-SA 4.0：", eqVsOff:"本来是给耳机的。用在音箱上会多一层房间感，图个好玩", eqVsX:"正在代替交叉馈送", eqRecs:"录音 · 场合 · 我的", f1:"1x 滤波器", fn:"Nx 滤波器", mod:"调制器", dither:"噪声整形", rate:"输出采样率", auto:"自动",
   modes:{ "[source]":"跟随音源", "PCM":"PCM", "SDM (DSD)":"SDM" }, saved:"已修改",
   hint:"这里改的是 HQPlayer 当前设置，立即生效，不会改动已保存的配置；再点一次配置按钮就能恢复。播放中修改，声音会短暂中断。",
-  online:"在线", offlineB:"离线", bridgeOff:"注意：这个网桥现在离线，切过去可能没有声音。", loadQ:"换到 {n}？\nHQPlayer 会重启，约 10～20 秒。", loadQ2:"换到 {n}？\n正在播放的音乐会中断，HQPlayer 会重启，约 10～20 秒。", loadQ0:"启动 HQPlayer，并使用 {n}？", loadOk:"切换", sysT:"播放系统", sysLast:"上次：", sysBare:"现在这个配置没有卷积。点一个就换过去，会重启 HQPlayer。", sysConv:"卷积（房间校正）", sysHint:"点一下换整套配置，会重启 HQPlayer。只想换倍率，用下面的“播放设置”。", sysKind:{ speakers:"接的是：音箱", headphones:"接的是：耳机", "":"接的是音箱还是耳机？" }, sysKindQ:"{n}\n这套系统接的是什么？只影响图标、提醒，以及耳机校准分开记住。", sysKindA:["音箱","耳机"],
+  online:"在线", offlineB:"离线", bridgeOff:"注意：这个网桥现在离线，切过去可能没有声音。", loadQ:"换到 {n}？\nHQPlayer 会重启，约 10～20 秒。", loadQ2:"换到 {n}？\n正在播放的音乐会中断，HQPlayer 会重启，约 10～20 秒。", loadQ0:"启动 HQPlayer，并使用 {n}？", loadOk:"切换", sysT:"HQ固定配置", sysLast:"上次：", sysBare:"现在这个配置没有卷积。点一个就换过去，会重启 HQPlayer。", sysConv:"卷积（房间校正）", sysHint:"每一项都是一整套固定配置：采样率、滤波、调制和卷积。点一下全部换好，会重启 HQPlayer。只想换倍率，用下面的“HQ参数设置”。", sysKind:{ speakers:"接的是：音箱", headphones:"接的是：耳机", "":"接的是音箱还是耳机？" }, sysKindQ:"{n}\n这套系统接的是什么？只影响图标、提醒，以及耳机校准分开记住。", sysKindA:["音箱","耳机"],
   matrixDone:"已切换卷积：", input:"输入", output:"输出", clips:"⚠ 削波 {n} 次（音量或卷积增益偏高）",
   scenes:"场景", addScene:"＋ 保存当前为场景", sceneName:"场景名称（例如：夜间耳机）", manage:"管理", doneManage:"完成",
   sceneDel:"删除场景「{n}」？", sceneApplied:"已应用场景：", sceneSaved:"已保存场景：",
@@ -780,7 +849,10 @@ const T = ZH ? {
   offQ:"15 秒后关机？会先停止播放、正常关闭 HQPlayer（保存当前设置），倒计时内可以取消。",
   restartQ:"15 秒后重启电脑？会先停止播放、正常关闭 HQPlayer，倒计时内可以取消。",
   phint:"关机或重启前，会先停止播放、正常关闭 HQPlayer，你在手机上切换过的卷积也会保存下来。睡眠或关机后，用手机上的“HQP 遥控”App 或下拉菜单里的“HQP 开机”按钮可以开机或唤醒电脑（网页版做不到）。开机后要自动启动 HQPlayer，电脑需要设置成自动登录 Windows。",
-  cast:"手机投放", castH:["已关：手机 App 里找不到 HQPlayer Phone。","在 QQ 音乐、网易云音乐、B 站等支持 DLNA 的 App 里点投放，选 HQPlayer Phone。手机只能调低音量，或调回这里设好的大小；Roon 正在放歌时，手机的停止和音量不起作用。","电脑上没有 ffmpeg：视频和 AAC 歌曲投不了，FLAC 和 MP3 不受影响。","HQPlayer 开着，但它自带的 UPnP 接收端（端口 8019）没有应答。这个功能在 HQPlayer Desktop 6 上试过。"],
+  cast:"DLNA", castT:"手机投歌", castPick:"选“HQPlayer Phone”", castH:["已关：音乐 App 里找不到 HQPlayer Phone。","支持 DLNA（也叫 UPnP）的 App 都可以试，推荐 QQ 音乐（多为无损）。手机和电脑要在同一个 WiFi。手机只能调低音量，不会超过这里设好的大小。"," 电脑上没有 ffmpeg：视频和 AAC 歌曲投不了，FLAC 和 MP3 不受影响。","HQPlayer 开着，但它自带的 UPnP 接收端（端口 8019）没有应答。这个功能在 HQPlayer Desktop 6 上试过。"],
+  castN:["在音乐 App 里点“投放”。","选 <b>HQPlayer Phone</b>，别选带 Signalyst 的那个。"],
+  droid:"手机全部声音", droidS:{ "":"关", plays:"正在投放", quiet:"已连接，没有声音", silent:"等待声音", busy:"电脑正在放别的", off:"请先打开 DLNA", "no hqplayer":"HQPlayer 没运行", refused:"正在重试", old:"电脑端要更新", x:"正在连接" }, droidH:"YouTube、浏览器、游戏都可以。先打开它，约 20 秒后再放，延迟最短；声音仍比画面晚 1 到 3 秒。个别 App 不允许录音，就没有声音。音乐 App 用下面的 DLNA 音质更好。",
+  air:"AirPlay", airN:["在 iPhone 上放一首歌，从右上角下拉打开控制中心。","点音乐卡片上的隔空播放图标，选 <b>HQPlayer Phone</b>。"], airH:["已关。iPhone、iPad 和 Mac 用。","暂停和换歌在手机上操作，会慢几秒，看视频声音对不上。手机音量调到最大，就是这里设好的大小。"],
   castS:{ off:"已关", wait:"正在启动…", no:"等 HQPlayer 启动", yes:"可以投放", deaf:"HQPlayer 没有应答", other:"另一份 HQP Remote 正在用" },
   eco:"节能", ecoH:["已关：播放时一直用快核。停止播放约 10 秒后自动交还给 Windows。","已开：锁屏时先用省电模式，速率低于 1.2× 就自动改用快核；没锁屏时一直用快核。停止播放约 10 秒后自动交还给 Windows。"],
   ecoS:{ idle:"没有在播放", fast:"正在用快核", low:"省电模式，速率够用", test:"正在试省电模式…" },
@@ -825,7 +897,7 @@ const T = ZH ? {
   abNone:"还没有选过。", abKeepQ:"改用胜出的「{n}」？", abKeep:"改用「{n}」", abRestore:"恢复测试前的", abEnded:"已结束，现在用：",
   abSame:"A 和 B 要选不同的两套", abSumRun:"盲听中 · 第 {n} 轮", abHist:"最近的盲听", abChance:"随机出现 {p}",
   sleepOk:"电脑 3 秒后睡眠", offOk:"电脑 15 秒后关机", restartOk:"电脑 15 秒后重启", cancelOk:"已取消",
-  eq:"音色 EQ", eqOff:"原声", shCopy:"和 {n} 一样", shMine:"用当前旋钮", shLive:"边调边听", shDone:"完成", eqPut:"放进盲听 {n}", eqPutOk:"已放进盲听 {n}：", eqZero:"不变", eqTri:["关","轻","中","强"],
+  eq:"音色静态EQ", eqOff:"原声", shCopy:"和 {n} 一样", shMine:"用当前旋钮", shLive:"边调边听", shDone:"完成", eqPut:"放进盲听 {n}", eqPutOk:"已放进盲听 {n}：", eqZero:"不变", eqTri:["关","轻","中","强"],
   eqk:{ tilt:["冷暖","偏亮","偏暖"], bass:["低频","收","多"], body:["厚度","清瘦","饱满"], pres:["临场","退后","靠前"], ess:["齿音","压低","提亮"], air:["空气感","收敛","开阔"],
         cd:["早期 CD 去加重","80 年代 CD 又尖又薄时试试；普通 CD 会发闷"], mono:["单声道","老唱片，左右合一"], es:["早期立体声","左右分得太开时往中间收；只给音箱"], sub:["超低频滤除","滤掉 20 Hz 以下，适合黑胶翻录"],
         night:["夜间等响","小声听时补低频和一点高频；越小声选越强"], width:["声场宽度","＋ 加宽（低音保持居中），− 收窄"], vs:["传奇之耳","借世界最著名的耳朵听音乐"], hall:["音乐厅","加混响；音箱建议只用轻"], inv:["绝对极性","整体反相；个别唱片录反了，差别很轻微"], ctr:["中间声像修正","补回两只音箱在中间互相抵消的 2 kHz，人声更清楚"], raw:["不用耳机校准"], bbc:["BBC 凹陷","3 kHz 附近微凹，耐听；会抵消补 2k 的卷积"], analog:["模拟味","高频从 10 kHz 起缓慢下降"] },
@@ -849,17 +921,17 @@ const T = ZH ? {
    switching:"Switching — HQPlayer is restarting (10–20 s)…",
   done:"Switched: ", pin:"Enter PIN", offline:"Can't reach the PC (is it on, and is the phone on the same Wi-Fi?)",
   hqp_down:"PC is online but HQPlayer is not running", none:"No saved profiles in HQPlayer yet",
-  cBySrc:"set by source", muAgain:"List refreshed, please tap again", dsp:"Playback settings", rateAuto:"Auto", really:"Really: ", muT:"Roon", muTab_log:"History", muNextB:"Play next", muQueB:"Add to queue", muRadB:"Start radio", muNextS:"Next: ", muQueS:"Added to the queue: ", muPlayB:"Play", muShufB:"Shuffle", muDots:"More", tkBlind:"Blind", tkPick:"Choose two different sides A and B here first, then tap “Blind” on the test track.", tkBlindQ:"Repeat this passage of “{n}” and compare A: {a} with B: {b} blind. Start now?", lgHint:"Tracks you heard for more than 20 seconds. Gold: more than {n} apodizing places, use an apodizing filter. Red: clipping.", lgEmpty:"Nothing yet. Tracks you hear for more than 20 seconds are noted here.", lgApod:"apod {n}", lgApodA:"apod up to {n}", lgClip:"clipped {n}×", lgNoClip:"no clipping", lgTimes:"heard {n}×", lgClear:"Clear the history", lgClearQ:"Clear the whole history? This cannot be undone.", muTab_queue:"Queue", muTab_lib:"Library", muTab_tracks:"Test tracks", muAlb:"Albums", muArt:"Artists", muPl:"Playlists", muGen:"Genres", muComp:"Composers", muRad:"Radio", muAll:"All", muQ:"Search tracks, albums, artists", muFind:"Search, or tap a category. What you choose plays through HQPlayer.", muWait:"Loading…", muSent:"Sent to Roon", muBack:"‹ Back", muMore:"Show more", muShuf:"Shuffle", muLoop:"Repeat", muOne:"Repeat one", muEmpty:"The queue is empty", muPlay:"Playing: ", phNoHit:"Nothing found", nextStep:"Next", pairHint:"Roon waits for your permission: open Roon > Settings > Extensions and tap Enable next to HQP Remote.",
+  cBySrc:"set by source", muAgain:"List refreshed, please tap again", dsp:"HQ settings", rateAuto:"Auto", really:"Really: ", muT:"Roon", muTab_log:"History", muNextB:"Play next", muQueB:"Add to queue", muRadB:"Start radio", muNextS:"Next: ", muQueS:"Added to the queue: ", muPlayB:"Play", muShufB:"Shuffle", muDots:"More", tkBlind:"Blind", tkPick:"Choose two different sides A and B here first, then tap “Blind” on the test track.", tkBlindQ:"Repeat this passage of “{n}” and compare A: {a} with B: {b} blind. Start now?", lgHint:"Tracks you heard for more than 20 seconds. Gold: more than {n} apodizing places, use an apodizing filter. Red: clipping.", lgEmpty:"Nothing yet. Tracks you hear for more than 20 seconds are noted here.", lgApod:"apod {n}", lgApodA:"apod up to {n}", lgClip:"clipped {n}×", lgNoClip:"no clipping", lgTimes:"heard {n}×", lgClear:"Clear the history", lgClearQ:"Clear the whole history? This cannot be undone.", muTab_queue:"Queue", muTab_lib:"Library", muTab_tracks:"Test tracks", muAlb:"Albums", muArt:"Artists", muPl:"Playlists", muGen:"Genres", muComp:"Composers", muRad:"Radio", muAll:"All", muQ:"Search tracks, albums, artists", muFind:"Search, or tap a category. What you choose plays through HQPlayer.", muWait:"Loading…", muSent:"Sent to Roon", muBack:"‹ Back", muMore:"Show more", muShuf:"Shuffle", muLoop:"Repeat", muOne:"Repeat one", muEmpty:"The queue is empty", muPlay:"Playing: ", phNoHit:"Nothing found", nextStep:"Next", pairHint:"Roon waits for your permission: open Roon > Settings > Extensions and tap Enable next to HQP Remote.",
   tkPhone:"A song cast from the phone cannot be saved; test tracks come from Roon", tkAdd:"+ Save what is playing as a test track", tkNote:"Starts at {n}. Add a note, e.g. \"sibilance\" or \"deep bass\"", tkNoteL:"Saves the looped passage {n}. Add a note, e.g. \"sibilance\" or \"deep bass\"", tkSave:"Save", tkLoop:"Loop the passage", tkEmpty:"No test tracks yet. Play to the place you want and tap the button above; with a loop chosen in the blind test the passage is saved too.", tkFind:"Looking for it in Roon…", tkName:"Note", tkRange:"Start and end, e.g. 1:20-1:45; only a start plays on to the end", tkBad:"Write times as 1:20 or 1:20-1:45",
   saveAs:"Save as new", saveAsQ:"Saves the mode, filters, modulator and rate in use as a new profile; the old one stays as it is. Name:", saveAsB:"Save", saveAsOk:"Saved as: ", cPhOff:" (EQ off)",
   gloss:{ apod:["Apodizing","Many CDs were made with very steep filters that ring near 22 kHz. HQPlayer counts every place it finds. A high number says something about the recording, not about your system. An apodizing filter cleans it up; the tick means that the filter in use already does."], speed:["Speed","How fast HQPlayer processes music. 1× is just enough, below 1.1× there may be drop-outs. More is headroom, not better sound."], clip:["Clips","How often the signal went over the maximum and was cut off, which distorts. Lower the volume or the EQ by 1–2 dB."],
     source:["Source","The format of the recording. 44.1/16 is CD: 44100 samples a second, 16 bits each."], tone:["Tone","What you added: headphone EQ, tone EQ, space effects or room correction. Natural means nothing."], filter:["Upsampling filter","Fills in the points in between when music is raised to a much higher rate. Filters trade transients against detail; it is one of the choices in HQPlayer that you hear most."], f1:["1x and Nx","1x is for 44.1 and 48 kHz music: CDs and most streaming. Nx is for 88.2 kHz and higher."], mod:["Modulator","Turns the music into DSD, a one-bit stream. Those with EC in the name are more exact and need more power."], shape:["Noise shaping","With PCM output, moves the tiny rounding noise to frequencies nobody hears. LNS15 is meant for high rates such as 768 kHz."], dac:["DAC and DAC correction","The device that turns digital into analogue. DAC correction makes up for the measured errors of this very model."] },
-   changedB:"Changed", asProfile:"as in the profile", lastAt:"stopped at {n}", goOn:"Continue", dacW:"Waiting for DAC · {n} · cancel", dacWT:"Music starts by itself if the DAC is connected within 5 minutes", dacName:"The DAC", playB:"Play", phFrom:"From the phone", phStart:"From the beginning", phWait:"Waiting for the next song from the phone…", arc:{ t:"Source file", src:"Source", dyn:"Dynamics", room:"Headroom", look:"Check", lossy:"Lossy", ll:"Lossless", none:"Not checked", clean:"Looks fine", doubt:"Unclear", fake:"Lossy?", up:"Upsampled?", pad:"Really {n} bit",
+   changedB:"Changed", asProfile:"as in the profile", lastAt:"stopped at {n}", goOn:"Continue", dacW:"Waiting for DAC · {n} · cancel", dacWT:"Music starts by itself if the DAC is connected within 5 minutes", dacName:"The DAC", wvClip: "clipped recording", wvHarsh: "harsh", wvBoom: "boomy", playB:"Play", phFrom:"From the phone", phStart:"From the beginning", phWait:"Waiting for the next song from the phone…", arc:{ t:"Source file", src:"Source", dyn:"Dynamics", room:"Headroom", look:"Check", lossy:"Lossy", ll:"Lossless", none:"Not checked", clean:"Looks fine", doubt:"Unclear", fake:"Lossy?", up:"Upsampled?", pad:"Really {n} bit",
     hLossy:"Lossy source, {n}", hFake:"Labelled lossless, but looks converted from a lossy file", hUp:"Labelled hi-res, but the content looks like CD resolution", hPad:"Labelled {n}, but really only {m}", hDoubt:"Lossless file, treble unclear", hClean:"Lossless", hNone:"Not analysed", hWait:"Analysing…",
     dr:["very heavily compressed","heavily compressed","medium dynamics","good dynamics","very wide dynamics"], rooms:["not enough headroom","little headroom","plenty of headroom"], sep:", ", s1:"Origin", s2:"Master", s3:"Treble",
     file:"File", mono:"mono", rate:"Average bit rate", vbr:" (variable)", real:"Real bit depth", sum:"Checksum", sumY:"passed, data complete", sumN:"failed, file may be incomplete", sum0:"none in this file", way:"Sent to HQPlayer", wayY:"unchanged", wayN:"as 24 bit WAV",
     drL:"0 very compressed", drR:"20 very wide", lufs:"Average loudness", tp:"True peak", roomV:"Headroom at {n} dB volume", roomE:"without the gain of EQ and convolution", down:"Keep the volume at {n} dB or lower, or the loudest parts may clip.", busy:"Calculated a few seconds after the song starts. Playback is not affected.",
-    nClean:"The treble fades out naturally, no cut was found. Files made from 256k AAC and similar cannot be recognised, so this only says “looks fine”.", nDoubt:"There is a cut near {n} kHz. A 320k MP3 does this, and some masters are filtered here too. The two cannot be told apart.", nFake:"The treble ends in a hard cut at {n} kHz, as in an MP3 or AAC file. Old broadcast recordings can look like this too. Try another version.", nUp:"There is almost nothing above {n} kHz, so it sounds much like a CD. It may be upsampled, or the recording ends here.", nLossy:"Lossy formats drop some detail, and the treble is often cut.", curve:"Treble curve" }, phApps:{ QQ:"QQ Music", NetEase:"NetEase Cloud Music", Bilibili:"Bilibili", Kugou:"KuGou", Kuwo:"Kuwo" }, pauseB:"Pause", nextB:"Next", prevB:"Previous", volMax:"max {n} dB",
+    nClean:"The treble fades out naturally, no cut was found. Files made from 256k AAC and similar cannot be recognised, so this only says “looks fine”.", nDoubt:"There is a cut near {n} kHz. A 320k MP3 does this, and some masters are filtered here too. The two cannot be told apart.", nFake:"The treble ends in a hard cut at {n} kHz, as in an MP3 or AAC file. Old broadcast recordings can look like this too. Try another version.", nUp:"There is almost nothing above {n} kHz, so it sounds much like a CD. It may be upsampled, or the recording ends here.", nLossy:"Lossy formats drop some detail, and the treble is often cut.", curve:"Treble curve" }, phAir:"AirPlay · control it on the phone", phDroid:"Sound of the Android phone · control it there", phApps:{ QQ:"QQ Music", NetEase:"NetEase Cloud Music", Bilibili:"Bilibili", Kugou:"KuGou", Kuwo:"Kuwo" }, pauseB:"Pause", nextB:"Next", prevB:"Previous", volMax:"max {n} dB",
   cSrc:"Source", cTone:"Tone", cFil:"Filter", cMod:"Modulator", cShape:"Shaping", cDac:"DAC", cIdle:"Nothing playing", cRoon:"From Roon", cConv:"Room", cOk:"OK", cReady:"Ready", cOff:"Not found", cBusy:"In use", cBridge:"No bridge", cCorr:"DAC correction on",
   pSpd:"Speed {n}×", pSlow:" · drop-outs", pApod:"Apod {n}", pApodOk:"handled", pClip:"Clips {n}",
   apodQ:"This recording has {n} places that need an apodizing filter. HQPlayer recommends one from about 10 per track. Change to {f}?", apodYes:"Change", apodInfo:"Apodizing counter: places in the recording that an apodizing filter cleans up. You are told when there are more than 10 and the filter does not suit", clipTip:"Clipping: lower the volume or the EQ by 1–2 dB", clipNone:"No clipping",
@@ -881,7 +953,7 @@ const T = ZH ? {
   phAbout:"OPRA is an open, community-maintained directory of product information and EQ compensation curves for headphones, licensed CC BY-SA 4.0:", eqVsOff:"Meant for headphones. On speakers it adds one more room, just for fun", eqVsX:"In place of cross-feed", eqRecs:"Recording · occasion · mine", f1:"1x filter", fn:"Nx filter", mod:"Modulator", dither:"Dither / NS", rate:"Output rate", auto:"Auto",
   modes:{ "[source]":"Source", "PCM":"PCM", "SDM (DSD)":"SDM" }, saved:"Changed",
   hint:"These change HQPlayer's live settings right away; saved profiles are not touched. Tap a profile to go back. Changing while playing briefly interrupts the sound.",
-  online:"online", offlineB:"offline", bridgeOff:"Note: this bridge is offline right now, so there may be no sound.", loadQ:"Switch to {n}?\nHQPlayer restarts, about 10 to 20 seconds.", loadQ2:"Switch to {n}?\nThe music stops and HQPlayer restarts, about 10 to 20 seconds.", loadQ0:"Start HQPlayer with {n}?", loadOk:"Switch", sysT:"Systems", sysLast:"Last: ", sysBare:"The profile in use has no convolution. Tap one to change to it; HQPlayer restarts.", sysConv:"Convolution (room correction)", sysHint:"A tap changes the whole profile and restarts HQPlayer. For another rate only, use Playback settings below.", sysKind:{ speakers:"Connected: speakers", headphones:"Connected: headphones", "":"Speakers or headphones?" }, sysKindQ:"{n}\nWhat is connected to this system? It only affects the icon, the warnings, and that the headphone calibration is remembered separately.", sysKindA:["Speakers","Headphones"],
+  online:"online", offlineB:"offline", bridgeOff:"Note: this bridge is offline right now, so there may be no sound.", loadQ:"Switch to {n}?\nHQPlayer restarts, about 10 to 20 seconds.", loadQ2:"Switch to {n}?\nThe music stops and HQPlayer restarts, about 10 to 20 seconds.", loadQ0:"Start HQPlayer with {n}?", loadOk:"Switch", sysT:"HQ presets", sysLast:"Last: ", sysBare:"The profile in use has no convolution. Tap one to change to it; HQPlayer restarts.", sysConv:"Convolution (room correction)", sysHint:"Each one is a complete setup: rate, filters, modulator and convolution. A tap changes all of it and restarts HQPlayer. For another rate only, use HQ settings below.", sysKind:{ speakers:"Connected: speakers", headphones:"Connected: headphones", "":"Speakers or headphones?" }, sysKindQ:"{n}\nWhat is connected to this system? It only affects the icon, the warnings, and that the headphone calibration is remembered separately.", sysKindA:["Speakers","Headphones"],
   matrixDone:"Convolution: ", input:"In", output:"Out", clips:"⚠ {n} clips (volume or convolution gain too high)",
   scenes:"Scenes", addScene:"+ Save current as scene", sceneName:"Scene name (e.g. Night headphones)", manage:"Edit", doneManage:"Done",
   sceneDel:"Delete scene \"{n}\"?", sceneApplied:"Scene applied: ", sceneSaved:"Scene saved: ",
@@ -908,7 +980,10 @@ const T = ZH ? {
   offQ:"Shut down in 15 s? Playback stops and HQPlayer closes normally first (saving its settings). You can still cancel.",
   restartQ:"Restart the PC in 15 s? Playback stops and HQPlayer closes normally first. You can still cancel.",
   phint:"Before a shutdown or restart, playback stops and HQPlayer closes normally, so a convolution you switched from the phone is saved. The HQP Remote Android app, or its \"HQP power on\" quick-settings tile, can power on or wake the PC (this web page cannot). To start HQPlayer by itself after power-on, Windows must sign in automatically.",
-  cast:"Phone casting", castH:["Off: phone apps do not find HQPlayer Phone.","Tap the cast button in QQ Music, NetEase, Bilibili or another DLNA app and choose HQPlayer Phone. A phone can only turn the volume down, or back up to the level set here; while Roon is playing, stop and volume from the phone are ignored."," There is no ffmpeg on the PC: videos and AAC songs cannot be cast, FLAC and MP3 can.","HQPlayer is running, but its own UPnP renderer (port 8019) does not answer. This was tested with HQPlayer Desktop 6."],
+  cast:"DLNA", castT:"Cast from phone", castPick:"choose “HQPlayer Phone”", castH:["Off: music apps do not find HQPlayer Phone.","For apps with DLNA (also called UPnP); QQ Music is a good choice (mostly lossless). Phone and PC must be in the same Wi-Fi. A phone can only turn the volume down, never above the level set here."," There is no ffmpeg on the PC: videos and AAC songs cannot be cast, FLAC and MP3 can.","HQPlayer is running, but its own UPnP renderer (port 8019) does not answer. This was tested with HQPlayer Desktop 6."],
+  castN:["Tap the cast icon in the music app.","Choose <b>HQPlayer Phone</b>, not the entry with Signalyst in its name."],
+  droid:"All phone sound", droidS:{ "":"off", plays:"casting", quiet:"connected, silent", silent:"waiting for sound", busy:"the PC plays other music", off:"switch DLNA on first", "no hqplayer":"HQPlayer is not running", refused:"trying again", old:"update the PC side", x:"connecting" }, droidH:"YouTube, browser, games. Switch it on about 20 seconds before you play, then the delay is shortest; the sound is still 1 to 3 seconds behind the picture. Some apps do not allow recording and stay silent. For music apps DLNA below sounds better.",
+  air:"AirPlay", airN:["Start a song on the iPhone and open Control Center (swipe down from the top right).","Tap the AirPlay icon on the music card and choose <b>HQPlayer Phone</b>."], airH:["Off. For iPhone, iPad and Mac.","Pause and change songs on the phone; it takes a few seconds, and video is out of sync. Full volume on the phone is the level set here."],
   castS:{ off:"off", wait:"starting…", no:"waiting for HQPlayer", yes:"ready", deaf:"HQPlayer does not answer", other:"used by another copy" },
   eco:"Energy saver", ecoH:["Off: always on the fast cores while playing. Given back to Windows about 10 s after playback stops.","On: while the PC is locked, starts in power-saving mode and moves to the fast cores when the speed drops below 1.2×; when unlocked, always on the fast cores. Given back to Windows about 10 s after playback stops."],
   ecoS:{ idle:"nothing playing", fast:"on the fast cores", low:"saving power, fast enough", test:"trying power saving…" },
@@ -953,7 +1028,7 @@ const T = ZH ? {
   abNone:"No picks yet.", abKeepQ:"Switch to the winner, \"{n}\"?", abKeep:"Use \"{n}\"", abRestore:"Restore previous", abEnded:"Ended; now using: ",
   abSame:"Pick two different ones for A and B", abSumRun:"Blind test · round {n}", abHist:"Recent blind tests", abChance:"chance {p}",
   sleepOk:"PC sleeps in 3 s", offOk:"PC shuts down in 15 s", restartOk:"PC restarts in 15 s", cancelOk:"Cancelled",
-  eq:"Tone EQ", eqOff:"Natural", shCopy:"Same as {n}", shMine:"Current knobs", shLive:"Hear changes", shDone:"Done", eqPut:"Use as side {n}", eqPutOk:"Side {n} is now: ", eqZero:"no change", eqTri:["Off","Low","Mid","High"],
+  eq:"Static tone EQ", eqOff:"Natural", shCopy:"Same as {n}", shMine:"Current knobs", shLive:"Hear changes", shDone:"Done", eqPut:"Use as side {n}", eqPutOk:"Side {n} is now: ", eqZero:"no change", eqTri:["Off","Low","Mid","High"],
   eqk:{ tilt:["Tilt","bright","warm"], bass:["Bass","less","more"], body:["Body","lean","full"], pres:["Presence","back","forward"], ess:["Sibilance","less","more"], air:["Air","less","more"],
         cd:["Early CD de-emphasis","For harsh, thin 1980s CDs; dulls normal ones"], mono:["Mono","Old records: both channels as one"], es:["Early stereo","Narrows hard left/right mixes; speakers only"], sub:["Subsonic filter","Cuts below 20 Hz, e.g. for vinyl transfers"],
         night:["Night loudness","More bass and a little treble for quiet listening"], width:["Stage width","+ wider (bass stays centred), − narrower"], vs:["Legendary Ears","Hear music with the world's most famous ears"], hall:["Concert hall","Adds reverberation; Low is best with speakers"], inv:["Polarity","Turns the whole signal over; a very subtle difference"], ctr:["Centre clarity","Fills the 2 kHz dip two speakers leave in centred voices"], raw:["no headphone EQ"], bbc:["BBC dip","Gentle dip around 3 kHz, easy on the ear"], analog:["Analogue","Slow treble roll-off from 10 kHz"] },
@@ -974,8 +1049,8 @@ const T = ZH ? {
 const $ = id => document.getElementById(id);
 const fmt = (s, n) => s.replace("{n}", n);
 const set = (id, txt) => { $(id).textContent = txt; };
-$("title").innerHTML = 'HQPlayer<span class="sub">Maestro Console</span>'; document.title = T.title; 
-set("l_dsp", T.dsp);
+$("title").innerHTML = '<svg class="wm" viewBox="0 0 266 37" role="img" aria-label="HQPlayer"><defs><linearGradient id="wmg" gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="34"><stop offset="0"/><stop offset=".47"/><stop offset=".53"/><stop offset="1"/></linearGradient></defs><g fill="none" stroke="url(#wmg)" stroke-width="3.3" stroke-miterlimit="6"><path transform="translate(2 0)" d="M0 4V32M24 4V32M0 18H24"/><path transform="translate(39 0)" d="M10 4H20A10 10 0 0 1 30 14V22A10 10 0 0 1 20 32H10A10 10 0 0 1 0 22V14A10 10 0 0 1 10 4ZM18.5 22.5L30 34"/><path transform="translate(83 0)" d="M0 32V4H16.5A8.5 8.5 0 0 1 16.5 21H7"/><path transform="translate(119 0)" d="M0 4V32H19"/><path transform="translate(143 0)" d="M0 32.6L13 4.6L26 32.6"/><path transform="translate(172 0)" d="M0 3.6L12.5 18.5L25 3.6M12.5 18V32"/><path transform="translate(204 0)" d="M0 4H21M0 18H21M0 32H21"/><path transform="translate(238 0)" d="M0 32V4H16.5A8.5 8.5 0 0 1 16.5 21H7M14 21L24.5 32"/></g></svg><span class="sub">Maestro Console</span>'; document.title = T.title; 
+set("l_dsp", T.dsp); set("l_sys", T.sysT); set("w_g", ZH ? "VST · 实时 DSP" : "VST · live DSP");
 set("l_sched", T.sched); set("s_add", T.add); set("s_cancel", T.cancelEdit); set("l_shint", T.shint);
 set("l_timer", T.timer); set("t_go", T.timerGo); set("l_newsched", T.newSched); set("l_wp", T.wp);
 set("pend_x", T.cancelOff); set("spd_go", T.spdGo); set("sleepwarn", T.sleepFail);
@@ -1078,13 +1153,49 @@ function buildGroups(names, conf) {
 const ICO = { play:"M7 4l13 8-13 8z", pause:"M7 4h4v16H7zM14 4h4v16h-4z", spk:"M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11", mute:"M4 9v6h4l5 4V5L8 9zM16.5 9.5l5 5M21.5 9.5l-5 5" };
 const ico = (k, s = 22, line) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${line ? "none" : "currentColor"}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${ICO[k]}"/></svg>`;
 const short = n => (n || "").replace(/^poly-sinc-/, "").replace(/^ASDM/, "").replace(/ 512\+fs$/, "");      // names that fit
+// the song as a row of bars: height = how loud, red top = clipped, dot below = harsh or boomy; places not heard yet are flat
+function waveSvg(w, W, H) {
+  const v = w.v.filter(x => x !== null && x > -60).sort((a, b) => a - b); if (v.length < 2 && !w.flat) return "";
+  const n = Math.max(40, Math.min(w.n, Math.floor(W / 3))), q = p => v[Math.floor(p * (v.length - 1))], hi = q(.98), lo = Math.min(hi - 10, Math.max(hi - 30, q(.05))), s = W / n, z = (s * .66).toFixed(2), b = H - 6;
+  const bar = (x, y, h) => `M${x} ${y.toFixed(1)}h${z}v${h.toFixed(1)}h-${z}z`; let a = "", r = "", m = "";
+  for (let i = 0; i < n; i++) {
+    const f = Math.floor(i * w.n / n), t = Math.max(f + 1, Math.floor((i + 1) * w.n / n)), x = (i * s).toFixed(2); let L = null, c = 0, k = 0;
+    for (let j = f; j < t; j++) { if (w.v[j] !== null) L = L === null ? w.v[j] : Math.max(L, w.v[j]); c = Math.max(c, w.c[j]); k = k || w.t[j]; }
+    if (L === null) { a += bar(x, b - 1.5, 1.5); continue; }
+    const h = b * (.07 + .93 * Math.pow(Math.max(0, Math.min(1, (L - lo) / (hi - lo))), 1.5)); a += bar(x, b - h, h);
+    if (c) r += bar(x, b - h, Math.min(h, b * (c > 1 ? .19 : .1))); if (k) m += bar(x, H - 3, 3);
+  }
+  const g = `<path class="wb" d="${a}"/><path class="wr" d="${r}"/><path class="wm" d="${m}"/></svg>`, o = c => `<svg class="${c}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`;
+  return o("w1") + g + o("w2") + g;
+}
+const WV = { k: "", w: null, more: true, at: 0, n: 0, busy: false };                                   // the outline of the song that plays
+const FLAT = { n: 240, v: Array(240).fill(null), c: Array(240).fill(0), t: Array(240).fill(0), full: false, flat: true };      // not known yet: a line of the same height, so that nothing jumps
+try { WV.used = localStorage.getItem("wv") === "1"; } catch (e) {}
+function wavePaint() {
+  const e = $("t_pr"), W = Math.round(e.clientWidth); let w = WV.w, g = w && W > 60 ? waveSvg(w, W, 40) : "";
+  if (g && !WV.used) { WV.used = true; try { localStorage.setItem("wv", "1"); } catch (e) {} }
+  if (!g && WV.k && WV.used && W > 60) g = waveSvg(w = FLAT, W, 40);
+  const sig = g + (w ? w.full : "");
+  if (e._w === sig) return; e._w = sig; e.querySelectorAll("svg").forEach(x => x.remove()); e.classList.toggle("wv", !!g); if (g) e.insertAdjacentHTML("afterbegin", g);
+  $("t_wl").innerHTML = !g ? "" : (w.c.some(x => x) ? "<b>" + T.wvClip + "</b>" : "") + (w.t.some(x => x) ? '<b class="m">' + [w.t.includes(1) && T.wvHarsh, w.t.includes(2) && T.wvBoom].filter(Boolean).join(" · ") + "</b>" : "");
+}
+function waveSong(k) {
+  if (k !== WV.k) { Object.assign(WV, { k, w: null, more: true, at: 0, n: 0 }); wavePaint(); }
+  if (k && !WV.busy && !document.hidden && Date.now() - WV.at > (WV.more ? WV.n < 4 ? 1200 : 4000 : WV.w || WV.n > 12 ? 1e9 : 20000)) waveAsk();
+}
+async function waveAsk() {
+  const k = WV.k; WV.busy = true; WV.at = Date.now(); WV.n++;
+  try { const r = await api("/api/wave"); if (k === WV.k && r.ok && r.title && r.title + "|" + Math.round(r.len) === k) { WV.w = r.wave; WV.more = r.more; wavePaint(); } } catch (e) {}
+  WV.busy = false;
+}
+addEventListener("resize", () => wavePaint());
 const TP = { pos: 0, at: 0, len: 0, run: false, drag: null };                                     // where the music is
 function renderStatus() {
   set("cur", data.active || T.unknown);
   const bl = !!data.blind, on = data.state !== "stopped", c = data.chain, n = data.now || {}, R = data.roon, P = data.phone, rn = P || (R && (R.now || R.last));
   set("out", data.output.kind === "blind" ? T.output + " " + (ZH ? "（盲听中隐藏）" : "(hidden during the blind test)") : on ? T.output + " " + data.output.text : T.idle);
   set("st", T[data.state] || data.state); $("st").className = "badge" + (data.state === "playing" ? " play" : "");
-  set("hqpver", data.hqplayer || "");
+  set("hqpver", (data.hqplayer || "").replace("Signalyst ", ""));
   $("st_row").hidden = !!c && !bl;
   // what really plays
   $("real").hidden = !c; $("chg").hidden = !c || !c.changed || !c.changed.length;
@@ -1095,13 +1206,15 @@ function renderStatus() {
     $("real").querySelector("span").replaceChildren(...[fxUsed(c) || [...new Set([c.f1, c.fn])].join(" / "), c.shaper, same && !on ? T.asProfile : ""].filter(Boolean).flatMap(x => { const e = document.createElement("em"); e.textContent = "· " + x; return [" ", e]; }));
   }
   // the track: from Roon if it feeds HQPlayer, else what HQPlayer knows
-  const title = rn ? rn.title : on ? n.song || n.title : "", can = P ? { prev: true, next: P.can_seek } : (R && R.can) || {}, ctl = !!rn && !bl;
+  const title = rn ? rn.title : on ? n.song || n.title : "", can = P ? { prev: true, next: P.can_seek } : (R && R.can) || {}, ctl = !!rn && !bl && !(P && P.air);
   $("track").hidden = !title; setCover($("t_cover"), rn && rn.image, 200); if (!rn || !rn.image) $("t_cover").hidden = true;
   set("song", title || ""); set("artist", (rn ? [rn.artist, rn.album] : [n.artist, n.album]).filter(Boolean).join(" · "));
-  if (!TP.drag) { TP.pos = rn ? rn.pos : n.position || 0; TP.len = (rn ? rn.length : n.length) || 0; TP.at = Date.now(); TP.run = rn ? rn.playing && !data.output_error : data.state === "playing"; }
+  if (!TP.drag) { TP.pos = rn ? rn.pos : n.position || 0; TP.len = (rn ? rn.length : n.length) || 0; TP.at = Date.now(); TP.run = rn ? (rn.playing || !!rn.loading) && !data.output_error : data.state === "playing"; TP.go = TP.run && !(rn && (rn.still || rn.loading)); }
+  clearTimeout(TP.soon); if (TP.run && !TP.go && !document.hidden) TP.soon = setTimeout(() => { if (!busy) refresh(); }, 600);      // the sound comes in a moment
   TP.wait = !!data.play_wait || !!(rn && rn.playing && data.output_error);                       // Roon would play, but there is no DAC
   const live = TP.run || on;
-  $("t_prog").hidden = !live || !TP.len; $("t_pr").classList.toggle("seek", ctl && !!rn.can_seek);
+  $("t_prog").hidden = !live || !TP.len; $("t_pr").classList.toggle("seek", ctl && !!rn.can_seek); $("t_pr").classList.toggle("wait", TP.run && !TP.go);
+  waveSong(!bl && live && title && TP.len >= 5 ? title + "|" + Math.round(TP.len) : "");
   $("t_tc").hidden = !ctl || !live; $("t_pp").innerHTML = ico(TP.run ? "pause" : "play", 26); $("t_pp").setAttribute("aria-label", TP.run ? T.pauseB : T.playB);
   $("t_prev").disabled = !can.prev; $("t_next").disabled = !can.next;
   $("t_cont").hidden = !ctl || live || !!P; $("t_cont").innerHTML = ico("play", 18) + "<span></span>"; $("t_cont").classList.toggle("wait", TP.wait); $("t_cont").querySelector("span").textContent = TP.wait ? fmt(T.dacW, data.play_wait ? mmss(data.play_wait) : "…") : T.goOn;
@@ -1151,7 +1264,7 @@ function renderChain(c, on, rate) {
     if (sm) { v.querySelector("small").textContent = x.k; } else { v.querySelector("span").textContent = x.k; const q = document.createElement("button"); q.className = "qq"; q.textContent = "?"; q.dataset.g = x.g; v.querySelector("span").appendChild(q); const b = v.querySelector("b"); b.textContent = x.d; if (x.m) { const s = document.createElement("small"); s.textContent = x.m; b.appendChild(s); } } el.appendChild(v); } if (sm) N.forEach((x, i) => twoLines(el.children[i].querySelector("b"), x.s)); };
   put($("ch_n"), true); if (!$("ch_d").hidden) put($("ch_d"), false); renderChain.open = () => put($("ch_d"), false);
 }
-const phText = p => T.phFrom + (T.phApps[p.app] ? " · " + T.phApps[p.app] : "");
+const phText = p => p.air ? (p.app === "Android" ? T.phDroid : T.phAir) : T.phFrom + (T.phApps[p.app] ? " · " + T.phApps[p.app] : "");
 const rn_ = () => data.roon && data.roon.now;
 const dacShort = t => t ? (ZH ? " " : "") + t.replace(/^.*?·\s*/, "").replace(/\s*[（(].*$/, "") : T.dacName;      // "Headphones · Desk DAC (USB)" -> Desk DAC
 const groupOf = (name, list) => (list || data.groups || []).find(g => (name || "").startsWith(g.prefix));
@@ -1190,10 +1303,12 @@ document.addEventListener("click", e => { const q = e.target.closest && e.target
 // progress and playback control
 function paintTrack() {
   if (!TP.len) return;
-  const p = TP.drag !== null ? TP.drag : Math.min(TP.len, TP.pos + (TP.run ? (Date.now() - TP.at) / 1000 : 0)), w = 100 * p / TP.len + "%";
-  $("pos").style.width = w; $("t_knob").style.left = w; set("t_l", mmss(p)); set("t_r", mmss(TP.len));
+  let p = TP.drag !== null ? TP.drag : Math.min(TP.len, TP.pos + (TP.go ? (Date.now() - TP.at) / 1000 : 0));
+  if (TP.go && TP.drag === null) { const k = $("song").textContent + TP.len, d = TP.k === k ? TP.shown - p : 0; if (d > 0 && d < 1.7) p = TP.shown; TP.k = k; TP.shown = p; } else TP.k = "";      // a small correction: wait, never step back
+  const w = 100 * p / TP.len + "%";
+  $("pos").style.width = w; $("t_knob").style.left = w; $("t_pr").style.setProperty("--p", w); set("t_l", mmss(p)); set("t_r", mmss(TP.len));
 }
-setInterval(() => { if (!document.hidden && data && !data.down && TP.run) paintTrack(); }, 500);
+setInterval(() => { if (document.hidden || !data || data.down || !TP.go) return; paintTrack(); if (TP.len && !busy && TP.pos + (Date.now() - TP.at) / 1000 > TP.len + .3 && Date.now() - (TP.ask || 0) > 1000) { TP.ask = Date.now(); refresh(); } }, 500);      // at the end: look for the next song at once
 (() => {
   const w = $("t_pr"), at = e => { const r = w.getBoundingClientRect(); return TP.len * Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
   w.addEventListener("pointerdown", e => { if (!w.classList.contains("seek") || e.button) return; TP.drag = at(e); w.setPointerCapture(e.pointerId); paintTrack(); });
@@ -1232,11 +1347,13 @@ const SYS_ICO = {
 const sysIcon = k => `<span class="tile"><svg viewBox="0 0 92 62" aria-hidden="true">${k === "headphones" ? $("ph_pick").querySelector("svg").innerHTML : SYS_ICO[k]}</svg></span>`;
 // The layout moves when a card opens or closes: a tap meant for the old place is not for the new one.
 $("groups").addEventListener("click", e => { if (Date.now() - SYS.at < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
+const GOLDEN = () => !document.body.classList.contains("ag");
 function renderWsh(v) {
   const a = $("wsh"); a.hidden = !v; if (!v) return; a.href = "/vst" + location.search; const on = v.up && v.on && v.on.length, N = x => Array.isArray(x) ? x[ZH ? 0 : 1] : x;
-  a.classList.toggle("off", !on); $("w_t").textContent = ZH ? "模拟味工坊" : "Analog Workshop";
-  $("w_s").textContent = !v.up ? (ZH ? "VST 动态插件 · 没有运行" : "Live VST effects · not running") : v.other ? (ZH ? "现在的歌没经过工坊，点进来切换" : "The music does not pass through it, tap to change") : !on ? (ZH ? "已启动，效果全关，直通" : "Running, all effects off") : v.on.map(q => N(q[1]) + " " + N(q[2])).join(" → ");
-  const p = on ? (v.on.find(q => q[0] === "tube") || v.on[0])[3] : "300b", u = `url(/api/vst/photos/${p}.jpg)`; if (renderWsh.u !== u) { renderWsh.u = u; $("w_ph").style.backgroundImage = u; }
+  a.classList.toggle("off", !on); $("w_t").textContent = ZH ? "音色实验室" : "Tone Lab";
+  $("w_s").textContent = !v.up ? (ZH ? "没有运行" : "Not running") : v.other ? (ZH ? "现在的歌没经过实验室，点进来切换" : "The music does not pass through it, tap to change") : !on ? (ZH ? "已启动，效果全关，直通" : "Running, all effects off") : v.on.map(q => q[0] === "fix" ? (ZH ? "母带修复 · 声场质感" : "Master repair · Stage & texture") : N(q[1]) + " " + N(q[2])).join(" → ");
+  const how = v.up && !v.other && !(data && data.state === "playing"), cs = renderCast.c && extras.prefs && (extras.prefs.cast !== false || extras.prefs.air === true && renderCast.c.air != null); $("w_h").hidden = !how; if (how) { const rn = data && data.roon && data.roon.paired; set("w_h", ZH ? "放歌：" + (rn ? "Roon 选“VST”区" + (cs ? "，或手机投歌" : "") : cs ? "用手机投歌，见下面" : "先打开下面的“手机投歌”") : "To play: " + (rn ? "“VST” zone in Roon" + (cs ? ", or cast from your phone" : "") : cs ? "cast from your phone, see below" : "switch on “Cast from phone” below")); }
+  const p = { sony: "oreel", stylus: "ott" }[on ? (v.on.find(q => q[0] === "tube") || v.on.find(q => q[0] === "tape" || q[0] === "fun") || v.on[0])[3] : ""] || "oamp", u = `url(/api/vst/photos/${p}${GOLDEN() ? "g" : "s"}.webp)`; if (renderWsh.u !== u) { renderWsh.u = u; $("w_ph").style.backgroundImage = u; }
 }
 function renderGroups() {
   const cur = data.active || data.last || "", sys = (all => (all.find(g => g.items.includes(cur)) || {}).title)(buildGroups(data.profiles, data.groups));
@@ -1245,9 +1362,10 @@ function renderGroups() {
   if (sig === SYS.sig) return;            // nothing new: no button is replaced under the finger
   SYS.sig = sig;
   const box = $("groups"), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }; box.innerHTML = "";
-  if (!data.profiles.length) { box.appendChild(el("div", "empty", T.none)); return; }
+  const fold = $("sysd"), kept = localStorage.getItem("sysd"); if (!fold.dataset.set) { fold.dataset.set = "1"; fold.open = kept ? kept === "1" : !cur; fold.addEventListener("toggle", () => localStorage.setItem("sysd", fold.open ? "1" : "0")); }
+  if (!data.profiles.length) { fold.open = true; set("sys_sum", ""); box.appendChild(el("div", "empty", T.none)); return; }
   const all = buildGroups(data.profiles, data.groups);
-  box.appendChild(el("div", "eqh sysh", T.sysT));
+  { const g = all.find(g => g.items.includes(cur)), p = g && parse(cur.slice(g.prefix.length).replace(/^[-_ ]/, ""), g.variants); set("sys_sum", g ? g.title.split(/\s*·\s*/)[0] + " · " + p.label + (p.stars ? " " + p.stars : "") : ""); }
   for (const g of all) {
     const mine = g.items.includes(cur), key = g.prefix || g.title, open = key in SYS.open ? SYS.open[key] : mine || all.length < 2, kind = sysKindOf(g);
     const up = g.naa ? data.bridges[g.naa] : undefined, parsed = g.items.map(n => ({ n, ...parse(n.slice(g.prefix.length).replace(/^[-_ ]/, ""), g.variants) }));
@@ -1321,7 +1439,14 @@ async function pickVariant(g, v, act0) {
   } else { manualView[g.title] = true; renderGroups(); }
 }
 
-function topPlain() { $("st_row").hidden = false; for (const i of ["chg", "real", "chain", "pills", "t_mus", "t_pair"]) $(i).hidden = true; TP.run = false; }
+function topPlain() { $("st_row").hidden = false; for (const i of ["chg", "real", "chain", "pills", "t_mus", "t_pair"]) $(i).hidden = true; TP.run = TP.go = false; }
+/* between two songs HQPlayer stands still for a moment while Roon or the phone goes on: keep what was shown, so that nothing jumps */
+const HO = { d: null, at: 0 };
+function holdOver(r) {
+  const n = r.phone || r.roon && r.roon.now, go = !!n && (n.playing || n.loading), d = HO.d;
+  if (r.state !== "stopped") { HO.d = r; HO.at = Date.now(); }
+  else if (go && d && d.active === r.active && !r.output_error && !r.play_wait && !r.blind && Date.now() - HO.at < 12000) for (const k of ["state", "output", "chain", "now"]) r[k] = d[k];
+}
 async function refresh() {
   try {
     const r = await api("/api/status");
@@ -1351,7 +1476,7 @@ async function refresh() {
     const oe = r.output_error; $("outwarn").hidden = !oe;
     if (oe) set("outwarn", fmt((T.outErr[oe.state] || oe.state), oe.name || "?").replace("{d}", dacShort((groupOf(r.active, r.groups) || {}).title)));
     renderPending(r.pending, r.sleep_failed);
-    data = r; renderStatus(); renderWsh(r.vst); renderCast(r.cast); renderGroups(); renderAB(); renderEQ();
+    holdOver(r); data = r; renderStatus(); renderWsh(r.vst); renderCast(r.cast); renderGroups(); renderAB(); renderEQ();
   } catch (e) { if (e.message !== "pin") set("cur", T.offline); }
 }
 
@@ -1543,7 +1668,7 @@ function renderEQ() {
   $("eq_put").hidden = !spec || !!side; $("eq_mrow").hidden = !!side; $("sh_tools").hidden = !side;
   // bypass
   const by = $("eq_by"), act1 = !!spec && on; by.hidden = !!side;
-  [...by.children].forEach((b, i) => { b.textContent = T.eqTop[i]; b.className = act1 === !i ? "on" : ""; });
+  [...by.children].forEach((b, i) => { b.textContent = T.eqTop[i]; b.className = act1 === !i ? i ? "on no" : "on" : ""; });
   by.children[0].onclick = () => { if (act1 || EQP.edit !== null) return; if (saved) return eqDo({ on: true }); toast(T.eqPick2); $("eq_gz").scrollIntoView({ block: "center", behavior: "smooth" }); };
   by.children[1].onclick = () => { if (act1 && EQP.edit === null) eqDo({ on: false }); };
   // knobs and switches
@@ -1620,7 +1745,7 @@ $("eq_inst").onclick = async () => {
   if (!(await ask(T.eqInstQ, { ok: T.eqInst }))) return;
   act(async () => { const r = await api("/api/eq_install", {}); r.ok ? toast(r.already ? T.eqInstAl : fmt(T.eqInstOk, r.files)) : toast(errText(r), true); }, T.eqInstRun);
 };
-$("eq_back").onclick = () => { const b = eqBack(); if (b) return load(b); $("groups").scrollIntoView({ behavior: "smooth", block: "start" }); };
+$("eq_back").onclick = () => { const b = eqBack(); if (b) return load(b); $("sysd").open = true; $("sysd").scrollIntoView({ behavior: "smooth", block: "start" }); };
 for (const [id, k] of [["eq_f1", "eqFix"], ["eq_f2", "eqWay"], ["eq_h0", "phTitle"], ["eq_h1", "eqMusic"], ["eq_h2", "eqRecs"], ["eq_h3", "eqSpace"], ["eq_h4", "eqMore"], ["eq_h3s", "eqSpaceS"], ["eq_f1s", "eqFixS"], ["eq_f2s", "eqWayS"], ["eq_f0", "eqFine"], ["eq_f0s", "eqFineS"]]) set(id, T[k]);
 [...$("eq_lv").children].forEach((b, i) => { b.textContent = T.eqTri[i + 1]; });
 set("eq_ml", T.eqMatch); set("eq_nt", T.eqNeed); set("eq_inst", T.eqInst);
@@ -1666,7 +1791,7 @@ async function muTracks(ts) {
   const B = $("mu_b"), L = $("mu_l"); B.innerHTML = L.innerHTML = "";
   const add = document.createElement("button"); add.className = "wide start"; add.textContent = T.tkAdd; add.onclick = async () => {
     if (data && data.phone) return toast(T.tkPhone, true);
-    const lp = data && data.roon && data.roon.loop, n = await ask(lp ? fmt(T.tkNoteL, mmss(lp.start) + "–" + mmss(lp.end)) : fmt(T.tkNote, mmss(TP.pos + (TP.run ? (Date.now() - TP.at) / 1000 : 0))), { input: true, ok: T.tkSave }); if (n === null) return;
+    const lp = data && data.roon && data.roon.loop, n = await ask(lp ? fmt(T.tkNoteL, mmss(lp.start) + "–" + mmss(lp.end)) : fmt(T.tkNote, mmss(TP.pos + (TP.go ? (Date.now() - TP.at) / 1000 : 0))), { input: true, ok: T.tkSave }); if (n === null) return;
     const r = await muDo("/api/tracks", { do: "add", note: n }); if (r.ok) { toast(T.phSaved); muTracks(r.tracks); } };
   const lp = document.createElement("button"); lp.textContent = T.tkLoop; lp.className = MU.keep ? "on" : ""; lp.onclick = () => { MU.keep = !MU.keep; localStorage.setItem("tkLoop", MU.keep ? "1" : "0"); lp.className = MU.keep ? "on" : ""; }; B.append(add, lp);
   set("mu_n", ts.length ? "" : T.tkEmpty);
@@ -2117,6 +2242,7 @@ $("vol_b").onclick = async () => {
   let v = parseFloat(s.replace("−", "-").replace(",", ".")); if (!isFinite(v)) return toast(T.volBad, true);
   if (v > 0) v = -v; v = Math.max(data.vol_min, Math.min(data.vol_max, Math.round(v * 2) / 2)); showVol(v); sendVol(v);
 };
+$("mute").innerHTML = ico("spk", 21, true);      // also while HQPlayer does not answer yet
 $("mute").onclick = async () => { try { await api("/api/volume", { mute: !(data && data.muted) }); } catch (e) {} refresh(); };
 
 // ---------- live playback settings
@@ -2136,7 +2262,7 @@ const FT = ZH ? {
   A:{ 1:"可以，能清理有问题的录音", 0.5:"部分切趾", 0:"不切趾，只适合制作质量高的录音" }, AS:{ 1:"可切趾", 0.5:"部分切趾", 0:"不切趾" }, sep:"、", none:"未测", good:"充裕", tight:"刚好", low:"不够", real:"{r} 实测 {v}×，{w}", noneL:"还没测过，用它播放约 20 秒后显示",
   upd:"更新滤波器资料", updH:"HQPlayer 升级后出现新的滤波器时用。只下载说明文字，不改动你的设置。", updRun:"正在下载滤波器资料…", updNew:"已更新到 ", updSame:"已经是最新：",
   use:"使用", using:"正在使用", find:"搜索中文或英文名", tags:{ all:"全部", classical:"古典", pop:"流行", mp:"无预振铃", apod:"可切趾" }, recent:"最近用过", fresh:"新出现", isNew:"新", newT:"名字自动翻译，说明待更新", n:"{n} 个",
-  esA:"调制器把音乐变成 DSD 的 0 和 1，再把产生的噪声推到听不见的高频。阶数越高，噪声推得越干净，但对解码器的要求也越高。\n手册建议：ESS 芯片的解码器用 5 阶，多数其他解码器用 7 阶。", fits:"适合 {r}", esP:"输出 PCM 时位数有限，会有很小的误差。噪声整形把误差推到不容易听到的高频，抖动则把它打散成均匀的底噪。", others:"其他倍率用", minD:"DSD{n} 起", minP:"{n}k 起", noHit:"没有找到", modSwap:"已切换，调制器同时换成“{n}”", noCmp:"“跟随音源”时不能盲听对比，请先选 PCM 或 SDM", samePrev:"还没有上一个，先换一次再比较", cmpGo:"已放进盲听对比，点“开始盲听”", hint:"滤波器的差别通常很细微，想明显改变音色请用“音色 EQ”。这里的改动立即生效，不会改动已保存的配置。播放中切换，声音会短暂中断。",
+  esA:"调制器把音乐变成 DSD 的 0 和 1，再把产生的噪声推到听不见的高频。阶数越高，噪声推得越干净，但对解码器的要求也越高。\n手册建议：ESS 芯片的解码器用 5 阶，多数其他解码器用 7 阶。", fits:"适合 {r}", esP:"输出 PCM 时位数有限，会有很小的误差。噪声整形把误差推到不容易听到的高频，抖动则把它打散成均匀的底噪。", others:"其他倍率用", minD:"DSD{n} 起", minP:"{n}k 起", noHit:"没有找到", modSwap:"已切换，调制器同时换成“{n}”", noCmp:"“跟随音源”时不能盲听对比，请先选 PCM 或 SDM", samePrev:"还没有上一个，先换一次再比较", cmpGo:"已放进盲听对比，点“开始盲听”", hint:"滤波器的差别通常很细微，想明显改变音色请用“音色静态EQ”。这里的改动立即生效，不会改动已保存的配置。播放中切换，声音会短暂中断。",
 } : {
   rateD:"DSD rate", rateP:"Output rate", auto:"Auto", plan:"Listening plans", plan2:"filters and modulator only", tuned:"adjusted", saveT:"Save as my plan", saveS:"Keeps the filters and modulator in use", savedS:"What is in use is already saved", saveQ:"Save this combination as a card. Name it:", saveB:"Save", saveRep:"Replace", saveDup:"“{n}” exists. Replace it with what is in use now?", saved:"Plan saved: ", dup:"“{n}” exists, please use another name", edT:"Edit: ", edSave:"Save changes", edUse:"Save and switch", edNone:"Nothing changed yet", editA:"Edit this plan", editQ:"New name:", editB:"Rename", delQ:"Delete the plan “{n}”?", gone:"HQPlayer does not have this filter", own:"My own mix", now:"In use now",
   one:"CD quality", oneR:"CD quality\n44.1 / 48k", nx:"Hi-res", nxR:"Hi-res\n88.2k and up", mod:"Modulator", ns:"Noise shaper", tune:"Fine-tune", all:"All filters", prev:"Blind test vs. previous", cmp:"Blind test first", reset:"Back to the profile's",
@@ -2568,7 +2694,7 @@ $("t_go").onclick = () => {
 };
 $("schedbox").addEventListener("toggle", () => { if ($("schedbox").open) { renderSchedForm(); renderSched(); } });
 async function loadExtras() {
-  try { const r = await api("/api/extras"); if (r.ok) { extras = r; renderScenes(); renderSched(); renderReady(); renderABHist(); } } catch (e) {}
+  try { const r = await api("/api/extras"); if (r.ok) { extras = r; renderCast(); if (data) renderWsh(data.vst); renderScenes(); renderSched(); renderReady(); renderABHist(); } } catch (e) {}
 }
 
 // ---------- convolution A/B and blind comparison
@@ -2853,7 +2979,7 @@ function renderHero() {
   const len = r ? r.length : n.length || 0;
   $("pg").hidden = $("hero").hidden || !len;
   if (!$("pg").hidden) {
-    let pos = r ? r.pos : n.position; const now = performance.now(), playing = r ? r.playing : data.state === "playing";
+    let pos = r ? r.pos : n.position; const now = performance.now(), playing = r ? r.playing && !r.still : data.state === "playing";
     if (PG && PG.title === title && PG.playing && playing && !SW) {      // smooth out small corrections
       const shown = PG.pos + (now - PG.at) / 1000; if (Math.abs(shown - pos) < 0.8) pos = shown + (pos - shown) * 0.25;
     }
@@ -3090,13 +3216,19 @@ function renderEco() {
   set("eco_st", data.state !== "playing" ? T.ecoS.idle : c.fast ? T.ecoS.fast : c.trying ? T.ecoS.test : T.ecoS.low); set("eco_h", T.ecoH[on ? 1 : 0]);
 }
 function renderCast(c) {
-  if (c !== undefined) renderCast.c = c; c = renderCast.c; $("castrow").hidden = $("cast_h").hidden = !c; if (!c || !extras.prefs) return;
+  if (c !== undefined) renderCast.c = c; c = renderCast.c; $("castbox").hidden = !c; if (!c || !extras.prefs) return;
   const on = extras.prefs.cast !== false, b = $("cast"); b.classList.toggle("on", on); b.setAttribute("aria-checked", on); b.setAttribute("aria-label", T.cast);
-  const deaf = on && c.up && !c.hq && data && !data.down;            // HQPlayer runs, but its own renderer does not answer
+  const deaf = c.up && !c.hq && data && !data.down;                  // HQPlayer runs, but its own renderer does not answer
   set("cast_st", !on ? T.castS.off : c.other ? T.castS.other : !c.up ? T.castS.wait : c.hq ? T.castS.yes : deaf ? T.castS.deaf : T.castS.no);
-  set("cast_h", deaf ? T.castH[3] : T.castH[on ? 1 : 0] + (on && c.up && !c.ffmpeg ? T.castH[2] : ""));
+  set("cast_h", on && deaf ? T.castH[3] : T.castH[on ? 1 : 0] + (on && c.up && !c.ffmpeg ? T.castH[2] : "")); const any = on || extras.prefs.air === true && c.air != null; set("cast_sum", any && c.up && c.hq ? T.castPick : !any ? T.castS.off : c.other ? T.castS.other : !c.up ? T.castS.wait : deaf ? T.castS.deaf : T.castS.no); $("cast_n").hidden = !on;
+  const a = extras.prefs.air === true, q = $("air"); $("airbox").hidden = c.air == null; q.classList.toggle("on", a); q.setAttribute("aria-checked", a); q.setAttribute("aria-label", T.air);
+  set("air_st", !a ? T.castS.off : c.other ? T.castS.other : !c.up ? T.castS.wait : !c.hq ? T.castS.no : c.air ? T.castS.yes : T.castS.wait); set("air_h", T.airH[a ? 1 : 0]); $("air_n").hidden = !a;
 }
-set("l_cast", T.cast); $("cast").onclick = async () => { await savePrefs({ cast: !(extras.prefs && extras.prefs.cast !== false) }); renderCast(); };
+const droidNow = () => { try { const s = window.HQPApp && HQPApp.soundState ? HQPApp.soundState() : "none"; $("droidbox").hidden = s === "none"; if (s === "none") return; const q = $("droid"), on = s !== ""; q.classList.toggle("on", on); q.setAttribute("aria-checked", on); q.setAttribute("aria-label", T.droid); set("droid_st", T.droidS[s] || T.droidS.x); } catch (e) {} };
+if (window.HQPApp && HQPApp.sound) { set("l_droid", T.droid); set("droid_h", T.droidH); $("droid").onclick = () => HQPApp.sound(!$("droid").classList.contains("on")); droidNow(); setInterval(droidNow, 1000); }
+set("l_air", T.air); $("air_n").innerHTML = T.airN.map(x => `<li>${x}</li>`).join(""); $("air").onclick = async () => { await savePrefs({ air: !(extras.prefs && extras.prefs.air === true) }); renderCast(); };
+set("l_cast", T.cast); set("l_cd", T.castT); $("cast_n").innerHTML = T.castN.map(x => `<li>${x}</li>`).join("");
+const castOpen = () => { if (location.hash === "#cast") { $("castd").open = true; setTimeout(() => $("castbox").scrollIntoView({ block: "center" }), 600); } }; castOpen(); addEventListener("hashchange", castOpen); $("cast").onclick = async () => { await savePrefs({ cast: !(extras.prefs && extras.prefs.cast !== false) }); renderCast(); };
 set("l_eco", T.eco); $("eco").onclick = async () => { await savePrefs({ eco: !(extras.prefs && extras.prefs.eco) }); renderEco(); };
 $("p_sleep").onclick = () => powerAct("sleep", T.sleepQ, T.sleepOk);
 $("p_restart").onclick = () => powerAct("restart", T.restartQ, T.restartOk);

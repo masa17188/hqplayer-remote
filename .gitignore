@@ -36,10 +36,24 @@ __pycache__/
 keystore-password.txt
 # the Python and Node.js that the release zip brings along
 runtime/
-# Analog Workshop: the parts that the release zip brings along, and personal state
+# Tone Lab: the parts that the release zip brings along, and personal state
 vst/packages/
 vst/plugins/
 vst/env/
 vst/state.json
 vst/presets.json
 vst/mac.txt
+# Tone Lab and casting: library scan, name list, own speakers
+vst/scan.db*
+vst/scan.json
+vst/waves.db*
+vst/names.txt
+vst/speakers.json
+cal.json
+# AirPlay receiver and ffmpeg come with the release zip; the state is written at run time
+airplay/*.exe
+airplay/*.dll
+airplay_id.txt
+airplay/*.conf
+airplay/*.log
+airplay.conf

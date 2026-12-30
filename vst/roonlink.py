@@ -1,13 +1,13 @@
 """Roon zone "VST" (Squeezebox protocol) -> effects -> local audio stream -> HQPlayer."""
-import socket,struct,threading,time,json,collections,re,os,math
-import boot,numpy as np
+import socket,struct,threading,time,subprocess,json,collections,re,os,math,shutil,ctypes,html,urllib.request
+import boot,numpy as np, declip
 from flacsrc import Flac
 RATES=[11025,22050,32000,44100,48000,8000,12000,16000,24000,96000,88200,176400,192000,352800,384000,0,705600,768000]
 BLK=2048; LOUD=-20.; PORT=int(os.environ.get('HQPR_HQP_PORT') or 4321); db=lambda v:20*np.log10(max(float(v),1e-12))
 class Stream:
     """One endless WAV with one sample rate; tracks of the same rate are appended without a gap."""
     N=0
-    def __init__(s,rate): Stream.N+=1; s.id=Stream.N; s.rate=rate; s.blk=collections.deque(); s.first=0; s.have=0; s.served=0; s.end=False; s.dead=False; s.cv=threading.Condition(); s.gen=0; s.started=0; s.hold=True; s.base=0; s.gets=0; s.marks=[0]; s.lv=[]; s.acc=[0,0.,0.]
+    def __init__(s,rate): Stream.N+=1; s.id=Stream.N; s.rate=rate; s.blk=collections.deque(); s.first=0; s.have=0; s.served=0; s.end=False; s.dead=False; s.cv=threading.Condition(); s.gen=0; s.started=0; s.hold=True; s.base=0; s.gets=0; s.marks=[0]; s.lv=[]; s.acc=[0,0.,0.]; s.given=None; s.size=0; s.cut=None; s.fx=declip.Fixer(s)
     def put(s,x):
         a=s.acc; n=x.shape[1]; a[0]+=n; q=x.astype(np.float64); F=abs(np.fft.rfft(q))**2 if s.rate>48000 else None; a[1]+=float((q*q).sum()/2) if F is None else float(F[:,1:int(20000*n/s.rate)+1].sum()/n); a[2]=max(a[2],float(np.abs(x).max())); full=a[0]>=.4*s.rate
         with s.cv:
@@ -19,10 +19,12 @@ class Stream:
         with s.cv: m=max([k for k in s.marks if k<=at],default=0); nx=min([k for k in s.marks if k>at],default=1<<62); L=[v for v in s.lv if max(m,at-90*s.rate)<v[0]-.4*s.rate*.5<nx]
         if not L: return None
         return float(np.clip(min(LOUD-10*math.log10(np.percentile([v[1] for v in L],95)+1e-12),-.3-db(max(v[2] for v in L))),-20,18))
-    def get(s,at,n):
-        """n frames from position at (fewer at the end), None = finished"""
+    def get(s,at,n,look=False):
+        """n frames from position at (fewer at the end), None = finished. look: only to learn the level, not to be played yet"""
         with s.cv:
             while s.have-at<n and not s.end and not s.dead: s.cv.wait(.2)
+            f=s.fx
+            while declip.SET['on'] and not look and f.wait>0 and not s.dead and f.clear()<min(at+n,s.have): t=time.time(); s.cv.wait(.02); f.wait-=time.time()-t     # only at the start of a song, see Fixer.WAIT
             if s.dead or at>=s.have: return None
             n=min(n,s.have-at); out=[]; p=s.first
             while s.blk and not s.hold and p+s.blk[0].shape[1]<at-20*s.rate: p+=s.blk.popleft().shape[1]; s.first=p
@@ -31,7 +33,9 @@ class Stream:
                 if e>at and p<at+n: out.append(b[:,max(0,at-p):at+n-p])
                 p=e
                 if p>=at+n: break
-            return np.concatenate(out,1)
+            x=s.fx.put(np.concatenate(out,1),at)
+            if not look: s.given=at+n
+            return x
 def dial(port, timeout):
     """Connect to HQPlayer on this PC. While HQPlayer is closed, Windows may pick HQPlayer's own port for our end:
     the connection would then reach itself, stay open and keep HQPlayer from starting. So choose the port first."""
@@ -47,31 +51,72 @@ def dial(port, timeout):
     finally:
         if c:
             c.close()
+def spare():
+    """bytes of memory that are free on this PC, and that Windows still gives away: HQPlayer reserves the whole piece at once and fills it as the music goes on"""
+    class M(ctypes.Structure): _fields_=[('n',ctypes.c_ulong),('load',ctypes.c_ulong)]+[(k,ctypes.c_ulonglong) for k in ('all','free','pall','pfree','vall','vfree','x')]
+    m=M(); m.n=ctypes.sizeof(M)
+    try: return int(min(m.free,m.pfree)) if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)) else 0
+    except (AttributeError,OSError): return 0
 class HQ:
-    def __init__(s): s.lock=threading.Lock()
+    """HQPlayer. Handed over at its control port, a stream has to be 10 s ahead before it plays. The same stream with a length, handed over at
+    HQPlayer's UPnP entry, plays with 3 s; but then HQPlayer keeps everything it was given in memory until the stream ends, so its size is limited"""
+    UPNP='http://127.0.0.1:8019/control/av-transport'; FULL=4_290_000_000; LEAST=1200     # a WAV may not be larger; seconds that must fit, else the slow way (a piece is changed in its last quarter where the music is silent: 5 minutes nearly always hold such a place)
+    def __init__(s): s.lock=threading.Lock(); s.no=0.; s.c=None
+    def room(s,rate):
+        """how many frames of one stream the quick way can take, 0 = use the slow way"""
+        sec=min(s.FULL,spare()//3)//(8*rate); return sec*rate if sec>=s.LEAST and time.time()>s.no else 0
+    def soap(s,act,body):
+        k='urn:schemas-upnp-org:service:AVTransport:1'; b=f'<?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body><u:{act} xmlns:u="{k}"><InstanceID>0</InstanceID>{body}</u:{act}></s:Body></s:Envelope>'
+        urllib.request.build_opener(urllib.request.ProxyHandler({})).open(urllib.request.Request(s.UPNP,b.encode(),{'Content-Type':'text/xml; charset="utf-8"','SOAPACTION':f'"{k}#{act}"'}),timeout=5).read()
+    def quick(s,url,frames,rate):
+        sec=frames//rate; d=f'<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/"><item id="1" parentID="0" restricted="1"><dc:title>HTTP stream</dc:title><upnp:class>object.item.audioItem.musicTrack</upnp:class><res protocolInfo="http-get:*:audio/wav:*" duration="{sec//3600}:{sec//60%60:02d}:{sec%60:02d}" size="{frames*8+44}">{url}</res></item></DIDL-Lite>'
+        try: s.soap('SetAVTransportURI',f'<CurrentURI>{url}</CurrentURI><CurrentURIMetaData>{html.escape(d)}</CurrentURIMetaData>'); s.soap('Play','<Speed>1</Speed>'); return True
+        except (OSError,ValueError): s.no=time.time()+600; return False     # switched off or not there: the slow way for the next ten minutes
     def q(s,cmd):
-        with s.lock,dial(PORT,6) as c:
-            c.sendall(('<?xml version="1.0" encoding="UTF-8"?>'+cmd+'\n').encode()); b=b''
-            while not b.endswith(b'\n'):
-                d=c.recv(65536)
-                if not d: break
-                b+=d
-        return b.decode('utf-8','replace')
-    def start(s,url): 
+        """one connection stays open: on a new one HQPlayer takes about 0.7 s to answer, on an open one less than 1 ms"""
+        with s.lock:
+            for k in (1,2):
+                new=s.c is None
+                try:
+                    if new: s.c=dial(PORT,6); s.c.setsockopt(socket.IPPROTO_TCP,socket.TCP_NODELAY,1)
+                    s.c.settimeout(6); s.c.sendall(('<?xml version="1.0" encoding="UTF-8"?>'+cmd+'\n').encode()); b=b''
+                    while not b.endswith(b'\n'):
+                        d=s.c.recv(65536)
+                        if not d: raise ConnectionError('HQPlayer closed the connection')
+                        b+=d
+                    return b.decode('utf-8','replace')
+                except OSError as e:
+                    c,s.c=s.c,None
+                    if c: c.close()
+                    if new or k==2 or isinstance(e,TimeoutError): raise     # after a timeout it has the command already: sent again it would only wait twice
+    def start(s,url,st=None): 
         if s.pos()[0]: s.q('<Stop/>')
+        if st is not None:
+            st.size=s.room(st.rate)
+            if st.size and s.quick(url,st.size,st.rate): return True
+            st.size=0
         s.q(f'<PlaylistAdd uri="{url}" queued="0" clear="1"/>'); return s.q('<Play/>')
     def pause(s): s.q('<Pause/>')
     def resume(s): s.q('<Play/>')
     def stop(s): s.q('<Stop/>')
     def pos(s):
         t=s.q('<Status subscribe="0"/>'); g=lambda k:(re.search(rf'\b{k}="([^"]*)"',t) or [0,'0'])[1]; return int(g('state') or 0),float(g('position') or 0),(re.search(r'\buri="([^"]*)"',t) or [0,''])[1]
+def hqp_runs():
+    """is the HQPlayer program there at all (it may be starting or closing)"""
+    try: return b'HQPlayer' in subprocess.run(['tasklist','/fi','imagename eq HQPlayer*','/nh'],capture_output=True,creationflags=0x08000000,timeout=8).stdout
+    except Exception: return True
 class Track:
     def __init__(s,n,fmt): s.n=n; s.fmt=fmt; s.rate=0; s.bits=0; s.ch=2; s.st=None; s.at=0; s.frames=0; s.bytes=0; s.done=False; s.closed=False; s.bad=''; s.said=False; s.played=0
 class Chain:
-    BUF=5.0; LEAD=2.0; FILL=11.5   # HQPlayer starts only after it has buffered about 10 s; afterwards the lead shrinks to LEAD
-    def lead(s,rate): return max(s.LEAD,s.FILL-.7*(s.pos()-(s.cur.base if s.cur else 0))/rate)
+    BUF=5.0; LEAD=2.0; FILL=11.5; QUICK=3.0   # HQPlayer starts only after it has buffered about 10 s (QUICK: handed over the quick way, see HQ); afterwards the lead shrinks to LEAD
+    def lead(s,rate): c=s.cur; return max(s.LEAD,(s.QUICK if c and c.size else s.FILL)-.7*(s.pos()-(c.base if c else 0))/rate)
+    def ahead(s,st,at):
+        """seconds that HQPlayer has been given more than is heard. The quick way: HQPlayer does not answer while it waits for sound, so the clock counts, else both would wait for each other"""
+        a,t,p=s.pp
+        if not st.size or a!=2 or st is not s.cur: return (at-s.pos())/st.rate
+        o=s.on; b=o[1] if o[0] is st and o[1] else t; return (at-st.base)/st.rate-(p+min(8.,time.time()-t) if p>0 else (c if (c:=max(0.,time.time()-b))>4 else min(1.5,c)))     # it tells no place before 2.5 s; starting its engine for another rate takes it up to 3 s
     def __init__(s,host,port=3483,hq=None,http=8771,log=print,go=None):
-        s.go=go; s.host,s.port,s.log=host,port,log; s.hq=hq or HQ(); s.httpport=http; s.lk=threading.RLock(); s.q=collections.deque(); s.state='stopped'; s.cnt=0; s.cur=None; s.wait=False; s.stop=False; s.online=False; s.jobs=collections.deque(); s.jev=threading.Event(); s.pp=(0,time.time(),0.); s.name='VST'; s.sock=None; s.trouble=''; s.addr=host; s.nodac=s.taken=s.other=s.drop=False; s.good=0.; s.page=0.; s.since=0.; s.used=False
+        s.go=go; s.host,s.port,s.log=host,port,log; s.hq=hq or HQ(); s.httpport=http; s.lk=threading.RLock(); s.q=collections.deque(); s.state='stopped'; s.cnt=0; s.cur=None; s.on=(None,0.); s.wait=False; s.stop=False; s.online=False; s.jobs=collections.deque(); s.jev=threading.Event(); s.pp=(0,time.time(),0.); s.name='VST'; s.sock=None; s.trouble=''; s.addr=host; s.nodac=s.taken=s.other=s.drop=s.used=False; s.good=0.; s.page=0.; s.since=0.
         threading.Thread(target=s.player,daemon=True).start(); threading.Thread(target=s.run,daemon=True).start()
     # --- messages to Roon
     def send(s,op,b):
@@ -86,19 +131,27 @@ class Chain:
     def look(s): r=s.hq.pos(); u=r[2] if len(r)>2 else ''; return r[0],r[1],bool(u) and f'127.0.0.1:{s.httpport}/s/' not in u
     def again(s,st):
         """our stream is no longer in HQPlayer (it was restarted, say): hand it over again from where the music was"""
-        st.base=int(min(max(st.first,s.good),st.have)); st.hold=True; st.end=False if not s.q[0].done or len(s.q)>1 else st.end; st.started=0; s.pp=(0,time.time(),0.); s.jobs.append(('start',st)); s.log(f'going on at {st.base/st.rate:.1f} s')
+        st.base=int(min(max(st.first,s.good),st.have)); st.hold=True; st.end=False if not s.q[0].done or len(s.q)>1 else st.end; st.started=0; s.pp=(0,time.time(),0.); s.job('start',st); s.log(f'going on at {st.base/st.rate:.1f} s')
     def give_up(s,why): s.log(why); s.drop=True
+    STUCK=15; unstuck=0.
+    AWAY=8; AWAYMAX=45   # HQPlayer's program has been gone this long / has not answered this long: stop Roon too (a restart takes less)
+    def away(s,a):
+        """HQPlayer refuses connections; a = since when, and since when its program is gone"""
+        n=time.time(); a=a or [n,0.]; a[1]=0. if hqp_runs() else a[1] or n
+        if s.cur and not s.cur.dead and not s.drop and (a[1] and n-a[1]>=s.AWAY or n-a[0]>=s.AWAYMAX): s.cur.dead=True; s.give_up('HQPlayer was closed: Roon is stopped too'); return None
+        return a
     def player(s):
-        last=0; idle=gone=fore=0; lost=0.; t_idle=0
+        off=None; last=0; idle=gone=fore=0; lost=0.; t_idle=0
         while not s.stop:
-            s.jev.wait(.25); s.jev.clear()
+            s.jev.wait(.1); s.jev.clear()
             try:
+                j=None
                 while s.jobs:
                     j=s.jobs.popleft(); st=j[1]
                     if j[0]=='start':
                         if st.dead: continue
                         if time.time()-s.since<5 and s.look()[2] and s.hq.pos()[0]: st.dead=True; s.give_up('Roon wants to go on after a reconnection, but HQPlayer plays something else: not started'); continue
-                        t=time.time(); s.hq.start(f'http://127.0.0.1:{s.httpport}/s/{st.id}.wav'); st.started=time.time(); s.taken=s.other=False; idle=gone=fore=0; s.log(f'HQPlayer: play stream {st.id} at {st.rate} Hz ({time.time()-t:.1f} s)')
+                        t=time.time(); s.hq.start(f'http://127.0.0.1:{s.httpport}/s/{st.id}.wav',st); st.started=time.time(); st.cut=None; s.taken=s.other=False; idle=gone=fore=0; s.log(f'HQPlayer: play stream {st.id} at {st.rate} Hz ({time.time()-t:.1f} s{", quick" if st.size else ""})')
                     elif j[0]=='stop' and st.started:
                         if not any(k[0]=='start' for k in s.jobs) and not s.look()[2]: s.hq.stop()
                     elif j[0]=='pause' and st.started and not st.dead:
@@ -107,19 +160,25 @@ class Chain:
                         a,p,f=s.look()
                         if a==1 and not f: s.hq.resume()
                         elif a!=2 or f: s.again(st)
+                    j=None; off=None
                 st=s.cur
                 if st and st.started and not st.dead:
-                    a,p,f=s.look(); fore=fore+1 if f else 0
+                    a,p,f=s.look(); off=None; now=time.time(); fore=(fore or now) if f else 0     # since when; HQPlayer is asked about ten times a second
+                    if s.cur is not st: continue     # another song began while HQPlayer was answering: this was still the place in the old one
                     if f:
-                        if fore>1 and s.state=='running' and time.time()-st.started>2: st.dead=True; s.taken=s.other=True; s.give_up('HQPlayer plays something else now: leaving it alone')
+                        if now-fore>1 and s.state=='running' and time.time()-st.started>2: st.dead=True; s.taken=s.other=True; s.give_up('HQPlayer plays something else now: leaving it alone')
                         continue
-                    s.pp=(a,time.time(),p); idle=idle+1 if a==0 and p==0 and st.hold and s.state=='running' else 0
+                    s.pp=(a,time.time(),p); s.on=(st,s.on[1] if s.on[0] is st and a==2 else time.time() if a==2 else 0.); idle=(idle or now) if a==0 and p==0 and st.hold and s.state=='running' else 0
                     if a==2 and p>0: st.hold=False; s.good=st.base+p*st.rate; s.nodac=False
-                    gone=gone+1 if a==0 and p==0 and not st.hold and s.good<st.have-3*st.rate and s.state=='running' else 0
-                    if idle>=4 and time.time()-st.started>6:   # HQPlayer gave up, nearly always because its DAC is off: try again until it plays
+                    if a==2 and p==0 and st.hold and s.state=='running' and now-st.started>s.STUCK and now-s.unstuck>60 and st.served-st.base>=(2.5 if st.size else 11)*st.rate:     # seen after one of its read timeouts: only a second stop closes its engine
+                        s.unstuck=now; s.log('HQPlayer says it plays, but nothing moves: closing its engine and handing the music over again'); s.hq.stop(); s.hq.stop(); s.again(st); continue
+                    gone=(gone or now) if a==0 and p==0 and not st.hold and s.good<st.have-3*st.rate and s.state=='running' else 0
+                    if st.cut is not None and a==0 and now-st.started>2:     # this piece is full and played to its end: the next one goes on at the same place
+                        s.good=st.cut; gone=idle=0; s.again(st); continue
+                    if idle and now-idle>3 and now-st.started>6:   # HQPlayer gave up, nearly always because its DAC is off: try again until it plays
                         if not s.nodac: s.log('HQPlayer does not play (DAC switched off?), trying again every few seconds')
-                        s.nodac=True; idle=0; s.jobs.append(('start',st))
-                    elif gone>=3:
+                        s.nodac=True; idle=0; s.hq.no=time.time()+600; s.jobs.append(('start',st))     # from now on the slow way, in case the quick one is the reason
+                    elif gone and now-gone>1.5:
                         gone=0
                         if time.time()-st.started<9 or time.time()-lost<90: lost=0.; s.again(st)
                         else: s.give_up('HQPlayer was stopped from outside')
@@ -128,6 +187,10 @@ class Chain:
                     if time.time()-s.page<6 and time.time()-t_idle>3: t_idle=time.time(); a,p,u=s.hq.pos(); s.other=a==2 and bool(u) and f'127.0.0.1:{s.httpport}/s/' not in u and ('phone' if re.search(r':\d+/m/\d+\.',u) else True)
             except Exception as e:
                 lost=time.time()
+                if isinstance(e,(ConnectionRefusedError,TimeoutError)):
+                    if j and j[0]=='start' and not j[1].dead: s.jobs.appendleft(j)   # Roon wants to play, HQPlayer is not open (yet)
+                    off=s.away(off) if s.cur else None
+                    time.sleep(.5)
                 if time.time()-last>5: last=time.time(); s.log(f'HQPlayer: {type(e).__name__} {e}')
     def pos(s):
         """frames of the current stream that have been played"""
@@ -298,19 +361,27 @@ class Chain:
         """plays stream st through the effects into write(); keeps only a short lead over the loudspeaker"""
         at=b0=st.base; td=0; v=None
         while at==b0 and v is None and st.gen==g and not st.dead and not (st.end and st.have-at<st.rate//2):
-            first=st.get(at,st.rate)   # the first second sets the level before anything is heard
+            first=st.get(at,st.rate,True)   # the first second sets the level before anything is heard
             if first is None: return at
             v=st.drive(at); time.sleep(0 if v is not None else .02)
-        rack.drive=0. if v is None else v; rack.begin(st.rate,st.get(at,st.rate)); skip=rack.lag(); out=lambda y:write(np.round(y*2**31).astype('<i4').T.tobytes())
+        rack.drive=0. if v is None else v; rack.begin(st.rate,st.get(at,st.rate,True)); rack.at=at; skip=rack.lag(); left=st.size; quiet=0; out=lambda y:write(np.round(y*2**31).astype('<i4').T.tobytes()); rest=lambda:np.concatenate([rack.run(np.zeros((2,rack.blk)),st.rate) for _ in range(-(-rack.lag()//rack.blk))],1)[:,:rack.lag()]
         while st.gen==g:
             n=rack.blk; nx=min([m for m in st.marks if m>at],default=1<<62); x=st.get(at,min(n,nx-at) if nx-at>=256 else n)
             if x is None:
-                if not st.dead: out(np.concatenate([rack.run(np.zeros((2,rack.blk)),st.rate) for _ in range(-(-rack.lag()//rack.blk))],1)[:,:rack.lag()])
+                if not st.dead: out(rest())
                 break
             if time.time()-td>.25 or at in st.marks:
                 td=time.time(); v=st.drive(at); rack.drive=rack.drive if v is None else v
                 if at in st.marks: rack.g=rack.drive
             y=rack.run(x,st.rate); at+=x.shape[1]; k=min(skip,y.shape[1]); skip-=k; out(y[:,k:]); st.served=at; tw=time.time()
-            while st.gen==g and not st.dead and (at-s.pos())/st.rate>s.lead(st.rate) and not (s.state=='paused' and time.time()-tw>4): time.sleep(.01)
+            if left:     # a piece has an end: change to the next one where the music is silent, in its last quarter; at the very end anywhere
+                left-=x.shape[1]; quiet=quiet+x.shape[1] if float(np.abs(x).max())<6e-4 else 0
+                if left<st.size//4 and quiet>=.25*st.rate or left<rack.lag()+2*rack.blk: out(rest()); st.cut=at; s.log(f'stream {st.id}: piece full after {(at-b0)/st.rate:.0f} s, goes on in a new one{" (in a silent place)" if quiet>=.25*st.rate else ""}'); break
+            while st.gen==g and not st.dead and s.ahead(st,at)>s.lead(st.rate) and not (s.state=='paused' and time.time()-tw>4): time.sleep(.01)
         return at
+    def where(s):
+        """the song that is on: its number, how many seconds of it were heard, does it move"""
+        t=s.q[0] if s.q else None; c=s.cur; ok=bool(t and t.rate and t.st and t.st is c); p=max(0,min(s.pos()-t.at,t.frames))/t.rate if ok else 0; a,_,q=s.pp; o=s.on
+        if ok and a==2 and not q and o[0] is c and o[1] and not c.base and not t.at: p=max(0.,min(2.4,time.time()-o[1]-.9))     # HQPlayer tells 0 for the first 2.5 s, the sound is there after about 0.9 s (measured: -0.6 to 1.5)
+        return dict(n=t.n if t else 0,p=round(p,2),run=a==2)
     def delay(s): c=s.cur; return max(0.,(c.served-s.pos())/c.rate) if c and c.started and c.served else 0.

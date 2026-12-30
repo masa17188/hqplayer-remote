@@ -13,9 +13,11 @@ description right and passes everything on to that renderer (port 8019):
   effects - while the Analog Workshop (vst/engine.py) has an effect switched on, the sound of a song goes through it on
            its way to HQPlayer; otherwise HQPlayer gets the original file
   others - while something else plays (Roon), stop, pause, jump and volume from a phone are ignored
-Local network only. State in cast_state.json, log in cast.log.   Usage: cast.py [port] [name] [folder]
+  AirPlay - iPhone, iPad and Mac: airplay.py receives the sound, here it becomes one long song (if switched on)
+  Android - the app HQP Remote sends everything the phone plays: soundin.py, then as for AirPlay (goes with the DLNA switch)
+Local network only. State in cast_state.json, log in cast.log.   Usage: cast.py [port] [name] [folder] [workshop port] [air]
 """
-import html, ipaddress, itertools, json, os, re, shutil, socket, struct, subprocess, sys, threading, time, uuid
+import html, ipaddress, itertools, json, os, queue, re, shutil, socket, struct, subprocess, sys, threading, time, uuid
 import urllib.error, urllib.request as U
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
@@ -29,7 +31,9 @@ VST = int(os.environ.get("HQPR_VST_PORT") or 8771)          # the workshop's por
 LOG, STATE = os.path.join(WORK, "cast.log"), os.path.join(WORK, "cast_state.json")
 CODE = int(os.path.getmtime(os.path.abspath(__file__)))      # server.py restarts this program after an update
 FFMPEG = shutil.which("ffmpeg") or next((p for p in (os.path.join(HERE, "ffmpeg.exe"), os.path.join(HERE, "vst", "ffmpeg.exe"), os.path.join(
-    os.environ.get("LOCALAPPDATA", ""), "Microsoft", "WinGet", "Links", "ffmpeg.exe")) if os.path.isfile(p)), "ffmpeg")
+    os.environ.get("LOCALAPPDATA", ""), "Microsoft", "WinGet", "Links", "ffmpeg.exe"),
+    os.path.join(HERE, "airplay", "ffmpeg.exe")) if os.path.isfile(p)), "ffmpeg")          # the last one comes with the release
+OUTLINE = os.path.join(HERE, "vst", "outline.py")
 UDN = "uuid:" + str(uuid.uuid5(uuid.NAMESPACE_DNS, "hqp-remote-cast-" + socket.gethostname() + ("" if PORT == 18019 else str(PORT))))
 V = ":1"
 KIND = "urn:schemas-upnp-org:"
@@ -37,7 +41,7 @@ TYPES = ["upnp:rootdevice", UDN, KIND + "device:MediaRenderer:1"] + [KIND + f"se
 SERVER = "Windows/10 UPnP/1.0 HQPRemote/1"
 G = "239.255.255.250"
 lock = threading.Lock()
-state = {"ok": False, "stop": False, "join": 0, "phone": "", "at": 0.0}
+state = {"air": sys.argv[5:6] == ["air"], "dlna": os.environ.get("HQPR_DLNA") != "0", "ok": False, "stop": False, "join": 0, "phone": "", "at": 0.0}
 seen = {}
 
 
@@ -143,18 +147,49 @@ def dial(port, timeout):
             c.close()
 
 
+class Line:
+    """HQPlayer's control port. One connection stays open: on a new one HQPlayer takes about half a second to answer,
+    on an open one less than 1 ms."""
+    def __init__(self):
+        self.c = self.f = None
+        self.lock = threading.Lock()
+
+    def close(self):
+        f, c, self.f, self.c = self.f, self.c, None, None
+        for x in (f, c):
+            try:
+                x and x.close()
+            except OSError:
+                pass
+
+    def __call__(self, cmd):
+        d = ('<?xml version="1.0" encoding="UTF-8"?>' + cmd + "\n").encode()
+        with self.lock:
+            while True:
+                new = self.c is None
+                try:
+                    if new:
+                        self.c = dial(CONTROL, 1.5)
+                        self.c.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+                        self.c.settimeout(4)
+                        self.f = self.c.makefile("rb")
+                    self.c.sendall(d)
+                    b = self.f.readline()
+                    if not b:
+                        raise ConnectionError("HQPlayer closed the connection")
+                    return b.decode("utf-8", "replace")
+                except OSError as e:
+                    self.close()
+                    if new or isinstance(e, TimeoutError):       # not there, or busy
+                        raise
+
+
+line = Line()
+
+
 def playing():
     """(state, is it a song from a phone?) - state: 0 stopped, 1 paused, 2 playing; asked at HQPlayer's control port."""
-    with dial(CONTROL, .7) as s:      # a closed port takes 2 s to say so
-        s.settimeout(3)
-        s.sendall(b'<?xml version="1.0" encoding="UTF-8"?><Status subscribe="0"/>\n')
-        b = b""
-        while not b.endswith(b"\n"):
-            d = s.recv(65536)
-            if not d:
-                break
-            b += d
-    t = b.decode("utf-8", "replace")
+    t = line('<Status subscribe="0"/>')
     m = re.search(r'<Status\b[^>]*? state="(\d)"', t)
     return int(m[1]) if m else 0, f":{PORT}/m/" in t
 
@@ -268,10 +303,13 @@ class Stream:
     def spawn(self, sec, ask=False):
         cmd = [FFMPEG, "-hide_banner", "-nostdin", "-nostats", "-protocol_whitelist", "http,https,tcp,tls,crypto,httpproxy",
                "-user_agent", UA["User-Agent"], "-reconnect", "1", "-reconnect_on_network_error", "1", "-reconnect_delay_max", "4", "-rw_timeout", "15000000"]
+        pre = min(sec, .4)                       # AAC and MP3 need a little of what comes before: decoded, not used
         if sec:
-            cmd += ["-ss", f"{sec:.6f}"]
-        cmd += ["-i", self.url, "-map", "0:a:0", "-f", "s24le", "-acodec", "pcm_s24le", "-ac", "2"] + (["-ar", str(self.rate)] if sec or not ask else []) + ["pipe:1"]
-        p = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=0x08000000)
+            cmd += ["-ss", f"{sec - pre:.6f}"]
+        cmd += ["-i", self.url] + (["-ss", f"{pre:.6f}"] if sec else []) + ["-map", "0:a:0", "-f", "s24le", "-acodec", "pcm_s24le", "-ac", "2"] + (["-ar", str(self.rate)] if sec or not ask else []) + ["pipe:1"]
+        ca = os.path.join(HERE, "airplay", "ca.pem")                     # the ffmpeg of the release has no list of trusted https certificates of its own
+        env = dict(os.environ, SSL_CERT_FILE=ca) if os.path.isfile(ca) and "SSL_CERT_FILE" not in os.environ else None
+        p = subprocess.Popen(cmd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=0x08000000)
         info, ready, tail = {"dur": None, "rate": None, "src": None}, threading.Event(), []
 
         def read():
@@ -413,14 +451,7 @@ class Song:
             self.decode()
         self.no = next(number)
         self.took = time.time() - t0
-        songs[self.no] = self
-        order.append(self.no)
-        while len(order) > 4:
-            old = songs.pop(order.pop(0), None)
-            if old:
-                old.loading, old.mem = False, None
-                if old.stream:
-                    old.stream.close()
+        self.enter()
 
     def decode(self):
         self.stream = Stream(self.url)
@@ -435,6 +466,16 @@ class Song:
         with self.guard:
             if self.tee is not None and 0 <= len(self.tee) - pos < len(d):
                 self.tee += d[len(self.tee) - pos:]
+
+    def enter(self):
+        songs[self.no] = self
+        order.append(self.no)
+        while len(order) > 4:
+            old = songs.pop(order.pop(0), None)
+            if old:
+                old.loading, old.mem = False, None
+                if old.stream:
+                    old.stream.close()
 
     @property
     def size(self):
@@ -451,18 +492,18 @@ class Song:
     # -- through the Analog Workshop
     def effects(self, at=0.0):
         """Ask the workshop to play this song through its effects; False: it is off, HQPlayer gets the original."""
-        self.fx = None
+        self.fx, self.wait, t = None, 0.0, time.time()
         if not shop["up"] or self.stream and not self.stream.pcm:
             return False
         if self.tee is not None and self.mem is None:
             self.mem, self.loading = self.tee, True
             threading.Thread(target=self.load, daemon=True).start()
         try:
-            r = workshop({"do": "open", "src": f"http://127.0.0.1:{PORT}/m/{self.no}.{self.kind}", "tag": f":{PORT}/m/{self.no}.", "at": at}, 25)
+            r = workshop({"do": "open", "src": f"http://127.0.0.1:{PORT}/m/{self.no}.{self.kind}", "tag": f":{PORT}/m/{self.no}.", "at": at, "live": self.url == "airplay:"}, 25)
         except (OSError, ValueError) as e:
             r = {"ok": False, "error": type(e).__name__}
         if r.get("ok"):
-            self.fx, self.seg = r, (0, float(r["at"]))
+            self.fx, self.seg, self.wait = r, (0, float(r["at"])), time.time() - t
         elif not r.get("off"):
             log(f"song {self.no}: not through the workshop,", r.get("error"))
         return bool(self.fx)
@@ -502,6 +543,90 @@ class Song:
             self.seg = r["seam"], float(sec)
             soap("Seek", clock(r["seam"]))
             return True
+
+
+class Tap:
+    """Works out the outline of the songs that an iPhone sends, in a small program of its own (vst/outline.py)."""
+    def __init__(self):
+        self.q, self.n, self.p, self.lock = queue.Queue(1500), 0, None, threading.Lock()
+        self.a = self.frm = 0
+        self.key = None
+        try:
+            self.p = subprocess.Popen([sys.executable, "-X", "utf8", "-I", OUTLINE, "live"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, creationflags=0x08000000 | 0x4000)
+            sys.modules["airplay"].bind(self.p)
+            threading.Thread(target=self.run, daemon=True).start()
+        except OSError as e:
+            log("outline:", e)
+
+    def sound(self, d):
+        self.n += len(d)
+        try:
+            self.q.put_nowait(b"P" + struct.pack("<I", len(d)) + d)
+        except queue.Full:
+            self.close()
+
+    def run(self):
+        try:
+            while self.p:
+                d = self.q.get()
+                if d is None:
+                    break
+                with self.lock:
+                    self.p.stdin.write(d)
+                    self.p.stdin.flush()
+        except (OSError, ValueError, AttributeError):
+            pass
+        self.close()
+
+    def song(self, key, at, when):
+        """The phone said at the time `when` that the song was at `at` seconds."""
+        a = int((self.n / 176400 - (time.time() - when) - at) * 44100) * 4
+        if key != self.key:
+            self.key, self.a, self.frm = key, a, max(a, self.n - int((time.time() - when) * 44100) * 4, 0) if at > 3 else max(a, 0)
+        elif abs(a - self.a) > 2.5 * 176400:  # a jump inside the song
+            self.a, self.frm = a, max(0, self.n)
+
+    def ask(self, ln):
+        p = self.p
+        if not p or not self.key or ln < 5:
+            return None
+        d = json.dumps({"at": self.a, "frm": self.frm, "len": ln}).encode()
+        try:
+            with self.lock:
+                p.stdin.write(b"Q" + struct.pack("<I", len(d)) + d)
+                p.stdin.flush()
+                r = json.loads(p.stdout.readline() or b"null")
+            return r if r and not r.get("err") else None
+        except (OSError, ValueError):
+            return None
+
+    def close(self):
+        p, self.p = self.p, None
+        if p:
+            try:
+                self.q.put_nowait(None)
+            except queue.Full:
+                pass
+            try:
+                p.kill()
+            except OSError:
+                pass
+
+
+class Air(Song):
+    """The running sound of an iPhone, iPad or Mac, or of an Android phone (app "Android")."""
+    def __init__(self, live, app="AirPlay"):
+        self.url, self.stream, self.label, self.total, self.off = "airplay:", live, app, None, 0
+        self.real = self.kind = "wav"
+        self.tee, self.curve, self.guard, self.hop, self.first = None, None, threading.Lock(), threading.Lock(), b""
+        self.file = {"fmt": "ALAC" if app == "AirPlay" else "PCM", "bits": 16, "rate": live.rate, "lossy": False, "state": "no", "air": True}
+        self.mem, self.loading, self.fx, self.seg, self.took = None, False, None, (0, 0.0), 0.0
+        self.meta = f"<dc:title>{app}</dc:title>"
+        self.tap = Tap() if app == "AirPlay" and os.path.isfile(OUTLINE) else None      # Android tells no song, so there is no outline of one
+        if self.tap:
+            live.tap = self.tap.sound
+        self.no = next(number)
+        self.enter()
 
 
 def original(t, twice=False):
@@ -619,9 +744,10 @@ def shopkeeper():
             shop["up"] = up
             log("workshop:", "here" if up else "not running")
         try:
-            if not up or not s or s.fx or s.stream and not s.stream.pcm or time.time() - state.get("song", 0) < 4 or hold["t"] or track.get("next"):
+            if not up or not s or s.fx and (s.url != "airplay:" or s.fx.get("far")) or s.stream and not s.stream.pcm or time.time() - state.get("song", 0) < 4 or hold["t"] or track.get("next"):
                 continue
-            if not workshop({"do": "active"}).get("active") or playing() != (2, True):
+            a = workshop({"do": "active"})
+            if not a.get("active") or s.fx and not a.get("far") or playing() != (2, True):    # the clipping repair has to read further ahead
                 continue
             at, end = where(s)
             if 1 < at < end - 12:
@@ -737,7 +863,7 @@ def ssdp():
 
 
 def reply(s, d, a):
-    if not d.startswith("M-SEARCH") or not state["ok"] or not local(a[0]):
+    if not d.startswith("M-SEARCH") or not state["ok"] or not state["dlna"] or not local(a[0]):
         return
     st = (re.search(r"(?im)^ST:\s*(.*?)\s*$", d) or [0, ""])[1]
     for t in TYPES if st == "ssdp:all" else [st] if st in TYPES else []:
@@ -947,23 +1073,43 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith("/m/"):
             return self.song()
+        if self.path in ("/air/on", "/air/off") and self.client_address[0] == "127.0.0.1":
+            state["air"] = self.path == "/air/on"
+            log("AirPlay switched", "on" if state["air"] else "off")
+            return self.out(200, b'{"ok": true}', [("Content-Type", "application/json")])
+        if self.path in ("/dlna/on", "/dlna/off") and self.client_address[0] == "127.0.0.1":
+            was, state["dlna"] = state["dlna"], self.path == "/dlna/on"
+            if was != state["dlna"] and state["ok"]:
+                notify("alive" if state["dlna"] else "byebye")
+            log("DLNA switched", "on" if state["dlna"] else "off")
+            return self.out(200, b'{"ok": true}', [("Content-Type", "application/json")])
         if self.path in ("/info", "/quit"):      # for server.py
             if self.client_address[0] != "127.0.0.1":
                 return self.out(404)
             if self.path == "/quit":
                 state["stop"] = True
-            return self.out(200, json.dumps({"ok": True, "code": CODE, "hq": state["ok"], "phone": state["phone"],
-                                             "ip": IP, "home": os.path.dirname(os.path.abspath(__file__)), "cap": keep["cap"], "ffmpeg": os.path.isfile(FFMPEG), "idle": time.time() - state["at"] > 60 and not occupied()}).encode(), [("Content-Type", "application/json")])
+            return self.out(200, json.dumps({"ok": True, "code": CODE, "hq": state["ok"], "phone": state["phone"], "air": state["air"], "dlna": state["dlna"], "shown": bool(air.box and air.box.b),
+                                             "ip": IP, "home": os.path.dirname(os.path.abspath(__file__)), "ffmpeg": os.path.isfile(FFMPEG), "cap": keep["cap"], "idle": time.time() - state["at"] > 60 and not occupied()}).encode(), [("Content-Type", "application/json")])
         if self.path == "/curve" and self.client_address[0] == "127.0.0.1":
             s = songs.get(track.get("no"))
             return self.out(200, json.dumps({"no": track.get("no"), "step": 250, "curve": s.curve if s else None}).encode(), [("Content-Type", "application/json")])
+        if self.path == "/wave" and self.client_address[0] == "127.0.0.1":      # the outline of the song for the progress bar
+            s, a = songs.get(track.get("no")), track.get("air") or {}
+            tap = getattr(s, "tap", None)
+            w = tap.ask(float(a.get("len") or 0)) if tap else getattr(s, "wave", None)
+            return self.out(200, json.dumps({"no": track.get("no"), "title": track.get("title"), "wave": w, "more": bool(tap) or bool(s and not s.stream and s.tee is not None and not w)}).encode(), [("Content-Type", "application/json")])
         if (self.path == "/now" or self.path.startswith("/art/")) and self.client_address[0] == "127.0.0.1":
             img = track.get("img")
             if self.path != "/now":
                 return self.out(200, img[1], [("Content-Type", img[0])]) if img and self.path == f"/art/{track['no']}" else self.out(404)
             s = current()
             fx = {"dur": s.fx["dur"], "v": s.seg[0], "at": s.seg[1]} if s and s.fx else None
-            return self.out(200, json.dumps({**{k: v for k, v in track.items() if k != "img"}, "art": bool(img), "fx": fx}).encode(), [("Content-Type", "application/json")])
+            a = track.get("air")
+            if a is not None:
+                a = {"pos": air.place(a) if a else 0.0, "len": a.get("len", 0.0), "still": bool(a) and not a.get("from"), "name": a.get("name", "")}
+            return self.out(200, json.dumps({**{k: v for k, v in track.items() if k not in ("img", "air")}, "air": a, "art": bool(img), "fx": fx}).encode(), [("Content-Type", "application/json")])
+        if not state["dlna"]:                    # switched off: only AirPlay and the songs already playing go on
+            return self.out(404)
         c, b, h = self.ask("GET")
         t = down(b.decode("utf-8", "replace"))
         if self.path == "/root.xml":
@@ -980,6 +1126,8 @@ class H(BaseHTTPRequestHandler):
     do_HEAD = do_GET
 
     def do_POST(self):
+        if self.path == "/sound":                # no length: it goes on until the phone stops
+            return air.sound(self)
         body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
         if self.path == "/do":                   # from server.py; the header keeps web pages out
             if self.client_address[0] != "127.0.0.1" or self.headers.get("X-HQP") != "1":
@@ -993,6 +1141,8 @@ class H(BaseHTTPRequestHandler):
         t = body.decode("utf-8", "replace")
         act = self.headers.get("SOAPACTION", "").strip('"').split("#")[-1]
         info = ""
+        if not state["dlna"] and act in ("SetAVTransportURI", "SetNextAVTransportURI"):
+            return self.out(404)                 # no new songs while DLNA is off
         state["at"] = time.time() if act in ("Play", "SetAVTransportURI", "GetPositionInfo", "Seek") else state["at"]
         if act in ("SetAVTransportURI", "SetNextAVTransportURI"):
             u = urlsplit(value("CurrentURI" if act.startswith("SetAV") else "NextURI", t))
@@ -1352,6 +1502,12 @@ def inside(s):
             if not mine():
                 return
             t0 = time.time()
+            if os.path.isfile(OUTLINE):          # the outline for the progress bar, about 2 s
+                p = subprocess.run([sys.executable, "-X", "utf8", "-I", OUTLINE, FFMPEG, "-"], input=bytes(s.tee), capture_output=True, timeout=120, creationflags=0x08000000 | 0x40)
+                w = json.loads(p.stdout or b"{}")
+                s.wave = w if w.get("v") else None
+                if not s.wave:
+                    log(f"song {s.no}: no outline,", w.get("err") or p.stderr.decode("utf-8", "replace").strip()[-120:])
             p = subprocess.run([sys.executable, "-X", "utf8", "-I", os.path.join(HERE, "songcheck.py"), FFMPEG, "-"], input=bytes(s.tee),
                                capture_output=True, timeout=120, creationflags=0x08000000 | 0x40)
         r = json.loads(p.stdout or b"{}")
@@ -1460,7 +1616,7 @@ def skip(s, length):
 def control(cmd, pos):
     """The card's buttons. The app hears of it through HQPlayer's own notices."""
     s, ours = playing()
-    if not ours or not s:
+    if not ours or not s or air.mine():          # an iPhone is not told what is pressed here
         return False
     if cmd == "pause":
         soap("Pause")
@@ -1484,6 +1640,158 @@ def control(cmd, pos):
         return False
     log("card:", cmd, int(pos) if cmd in ("seek", "next") else "")
     return True
+
+
+# ---- AirPlay (airplay.py) --------------------------------------------------------------------------------------
+class AirPlay:
+    """What the receiver reports. Its phone is asked for nothing: pause, next and so on stay on the phone."""
+    db = 0.0                                     # the phone's own slider, 0 (full) to -30 dB, None: mute
+    box, ip = None, ""
+
+    def fill(self):
+        """How full HQPlayer's output buffer is, 0 to 1. None: it does not play this, or the clipping repair needs the reserve."""
+        s = self.mine()
+        if not s or s.fx and s.fx.get("far"):
+            return None
+        t = line('<Status subscribe="0"/>')
+        m, n = re.search(r'<Status\b[^>]*? state="(\d)"', t), re.search(r'\boutput_fill="([\d.]+)"', t)
+        return float(n[1]) if m and n and m[1] == "2" and f":{PORT}/m/" in t else None
+
+    def late(self):
+        """Seconds from the phone to the ear: measured directly 3.0, through the workshop 3.4 (5.6 when it needed 3.4 s to open the sound)."""
+        s = self.mine()
+        return 2.2 + max(s.wait, 1.2) if s and s.fx else 3.0
+
+    def mine(self):
+        s = current()
+        return s if isinstance(s, Air) else None
+
+    def begin(self, live, app="AirPlay", name=""):
+        s = Air(live, app)
+        fresh("airplay")
+        body = H.with_song(None, "", "SetAVTransportURI", s.meta, s)
+        if s.effects():
+            body = H.with_song(None, "", "SetAVTransportURI", s.meta, s)
+        leave(s)
+        release()
+        head = {"Content-Type": 'text/xml; charset="utf-8"', "SOAPACTION": f'"{KIND}service:AVTransport:1#SetAVTransportURI"'}
+        for wait in (0, .7, 1.2):                # it refuses for a moment while it is still stopping
+            time.sleep(wait)
+            try:
+                U.urlopen(U.Request(hq() + "/control/av-transport", body, head), timeout=20).read()
+                break
+            except urllib.error.HTTPError as e:
+                if wait == 1.2:
+                    let_go(s.fx)
+                    raise ValueError(f"HQPlayer refused it, {e.code}")
+        state.update(last=body, phone="airplay", song=time.time(), jump=None, at=time.time())
+        track.clear()
+        track.update(no=s.no, title="", artist="", album="", app=app, phone="airplay", t=int(time.time()), img=None, file=s.file, air={"at": 0.0, "from": time.time(), "name": name} if name else {})
+        if app == "AirPlay":                     # an Android phone does not turn HQPlayer's volume
+            self.level()
+        soap("Play", "<Speed>1</Speed>")
+        log(f"song {s.no}: {app}", "through the workshop" if s.fx else "")
+
+    def over(self, live):
+        live.tap = None
+        for x in list(songs.values()):
+            if x.stream is live and getattr(x, "tap", None):
+                x.tap.close()
+        s = self.mine()
+        if s and s.stream is live:
+            real_stop()
+
+    def told(self, live, d):
+        s = self.mine()
+        if not s or s.stream is not live:
+            return
+        if d.get("title") != track.get("title") or d.get("img") != track.get("img"):
+            track["t"] = max(int(time.time()), track.get("t", 0) + 1)       # the page fetches the picture anew
+        at, n, when = d.get("time") or (0.0, 0.0, 0.0)
+        old = track.get("air") or {}
+        if when != old.get("t"):                 # a new song, a jump, or it goes on after a pause
+            old = {"at": at, "len": n, "t": when, "from": when}
+        if s.tap and when and (when, d.get("title")) != s.tap.__dict__.get("last"):
+            s.tap.last = (when, d.get("title"))
+            s.tap.song((d.get("title"), round(n)), at, when)
+        track.update(title=d.get("title", ""), artist=d.get("artist", ""), album=d.get("album", ""), img=d.get("img"), air={**old, "name": d.get("phone", "")})
+
+    def still(self, live, yes):
+        """The phone pauses, or goes on."""
+        s, a = self.mine(), track.get("air")
+        if s and s.stream is live and a:
+            now = time.time()
+            if yes:                              # what is still on its way is heard, then it stands
+                track["air"] = {**a, "at": a["at"] + (max(0.0, now - a["from"]) if a.get("from") else 0.0), "from": None}
+            elif a.get("from") is None:
+                track["air"] = {**a, "from": now}
+
+    def place(self, a):
+        """Second of the song that is being heard."""
+        n = a["at"] + (max(0.0, time.time() - a["from"] - self.late()) if a.get("from") else 0.0)
+        return min(n, a["len"]) if a.get("len") else 0.0
+
+    def turn(self, db):
+        self.db = db
+        s = self.mine()
+        if s and s.label == "AirPlay" and not track.get("done") and not other():
+            self.level()
+
+    def level(self):
+        """Full on the phone is the level set in the remote; the phone goes down from there, never above it."""
+        try:
+            with vlock:
+                now = volume()
+                if keep["cap"] is None or now != keep["mine"]:
+                    keep["cap"] = now
+                n = 0 if self.db is None else max(0, min(keep["cap"], round(keep["cap"] + self.db)))
+                if n == now:
+                    keep["mine"] = n
+                    return
+                st = KIND + "service:RenderingControl:1"
+                b = (f'<?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body>'
+                     f'<u:SetVolume xmlns:u="{st}"><InstanceID>0</InstanceID><Channel>Master</Channel><DesiredVolume>{n}</DesiredVolume></u:SetVolume></s:Body></s:Envelope>').encode()
+                U.urlopen(U.Request(hq() + "/control/rendering-control", b, {"Content-Type": 'text/xml; charset="utf-8"', "SOAPACTION": f'"{st}#SetVolume"'}), timeout=5).read()
+                keep["mine"] = n
+                save()
+            log(f"AirPlay volume {self.db} dB, HQPlayer {now} -> {n} (limit {keep['cap']})")
+        except (OSError, ValueError) as e:
+            log("AirPlay volume:", type(e).__name__)
+
+    busy = staticmethod(other)
+
+    def sound(self, h):
+        """The app HQP Remote on an Android phone sends what the phone plays."""
+        if not state["dlna"]:
+            return h.out(403, b"off\n")
+        if not state["ok"] or state["stop"]:
+            return h.out(503, b"no hqplayer\n")
+        with lock:
+            if not self.droid:
+                if HERE not in sys.path:
+                    sys.path.append(HERE)
+                import soundin
+                self.droid = soundin.Box(self, log=log)
+        state["at"] = time.time()
+        self.droid.take(h)
+
+    droid = None
+
+    def watch(self):
+        """Receiver on while HQPlayer is there; anew when the address of this computer changes."""
+        want = state["air"] and state["ok"] and not state["stop"]
+        if self.box and (not want or self.ip != IP):
+            b, self.box = self.box, None
+            b.close()
+        if want and not self.box:
+            if HERE not in sys.path:             # started with -I: its own folder is not searched
+                sys.path.append(HERE)
+            import airplay
+            if os.path.isfile(airplay.EXE):
+                self.ip, self.box = IP, airplay.Receiver(IP, NAME, WORK, self, log=log)
+
+
+air = AirPlay()
 
 
 def outside(host):
@@ -1533,7 +1841,7 @@ def main():
                 said = 0
             last = now
             was, state["ok"] = state["ok"], IP != "127.0.0.1" and alive()
-            if state["ok"] and (not was or now - said > 20):
+            if state["ok"] and state["dlna"] and (not was or now - said > 20):
                 notify("alive")
                 said = now
             if state["ok"] != was:
@@ -1542,6 +1850,10 @@ def main():
                     notify("byebye")
                     release()
                     state["last"] = None
+            try:
+                air.watch()
+            except Exception as e:
+                log("AirPlay:", type(e).__name__, str(e)[:160])
             if now - state["at"] > 900 and now - look > 60:
                 look, busy = now, [s.stream for s in list(songs.values()) if s.stream and s.stream.main.poll() is None]
                 try:
@@ -1554,6 +1866,9 @@ def main():
             time.sleep(2)
     finally:
         state["stop"] = True
+        if air.droid:
+            air.droid.close()
+        air.watch()
         notify("byebye")
         for s in list(songs.values()):
             if s.stream:

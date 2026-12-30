@@ -8,7 +8,7 @@ import urllib.request as U
 import numpy as np
 from roonlink import Stream
 H=os.path.dirname(os.path.abspath(__file__))
-FFMPEG=shutil.which('ffmpeg') or next((p for p in (os.path.join(H,'ffmpeg.exe'),os.path.join(os.path.dirname(H),'ffmpeg.exe'),os.path.join(os.environ.get('LOCALAPPDATA',''),'Microsoft','WinGet','Links','ffmpeg.exe')) if os.path.isfile(p)),None)
+FFMPEG=shutil.which('ffmpeg') or next((p for p in (os.path.join(H,'ffmpeg.exe'),os.path.join(os.path.dirname(H),'ffmpeg.exe'),os.path.join(os.environ.get('LOCALAPPDATA',''),'Microsoft','WinGet','Links','ffmpeg.exe'),os.path.join(os.path.dirname(H),'airplay','ffmpeg.exe')) if os.path.isfile(p)),None)     # the last one comes with the release
 FULL=4_290_000_000; SPARE=7200   # a WAV may not be larger; seconds left for jumps
 class Web:
     """a song's address, read like a file: whole blocks, the latest ones are kept"""
@@ -35,8 +35,8 @@ class Web:
 class Part:
     """the song from one place on, decoded a few seconds ahead of the music"""
     AHEAD=20.
-    def __init__(s,src,at=0.,rate=0):
-        s.src=src; s.at=at; s.rate=rate; s.dur=0.; s.st=None; s.err=[]; s.known=threading.Event(); s.ch=2; s.mix=False; s.dead=False; s.p=s.a=None
+    def __init__(s,src,at=0.,rate=0,live=False):
+        s.live=live; s.src=src; s.at=at; s.rate=rate; s.dur=0.; s.st=None; s.err=[]; s.known=threading.Event(); s.ch=2; s.mix=False; s.dead=False; s.p=s.a=None
         s.spawn() if FFMPEG else s.own()
         if not s.known.wait(15) or not s.rate: s.close(); raise ValueError('not readable: '+re.sub(r'https?://\S+','(address)',' / '.join(s.err[-3:]))[-160:])
         if s.rate>192000 and s.a: s.close(); raise ValueError('above 192 kHz only with ffmpeg')
@@ -65,7 +65,7 @@ class Part:
         return x if len(x)==2 else np.repeat(x,2,0)
     def spawn(s):
         e=min(s.at,.4)   # MP3 and AAC need a little of what comes before: decoded, not used
-        c=[FFMPEG,'-hide_banner','-nostdin','-nostats','-protocol_whitelist','http,tcp']+(['-ss',f'{s.at-e:.3f}'] if s.at>0 else [])+['-i',s.src]+(['-ss',f'{e:.3f}'] if e else [])+['-map','0:a:0','-f','s32le','-c:a','pcm_s32le']+(['-ac','2'] if s.mix else [])+(['-ar',str(s.rate)] if s.rate else [])+['pipe:1']
+        c=[FFMPEG,'-hide_banner','-nostdin','-nostats','-protocol_whitelist','http,tcp']+(['-probesize','32','-analyzeduration','0','-fflags','nobuffer','-f','wav'] if s.live else [])+(['-ss',f'{s.at-e:.3f}'] if s.at>0 else [])+['-i',s.src]+(['-ss',f'{e:.3f}'] if e else [])+['-map','0:a:0','-f','s32le','-c:a','pcm_s32le']+(['-ac','2'] if s.mix else [])+(['-ar',str(s.rate)] if s.rate else [])+['pipe:1']
         s.p=subprocess.Popen(c,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,creationflags=0x08000000); threading.Thread(target=s.words,args=(s.p,),daemon=True).start()
     def words(s,p):
         out=False
@@ -84,14 +84,14 @@ class Part:
             while not s.dead and (st.have-max(st.served,0))/s.rate>s.AHEAD: time.sleep(.01)
         with st.cv: st.end=True; st.cv.notify_all()
         if s.p: s.p.kill()
-    def first(s,t=10.):
+    def first(s,t=10.,sec=1.):
         """waits until the first second is there"""
         e=time.time()+t
-        while time.time()<e and not s.dead and s.st.have<s.rate and not s.st.end: time.sleep(.005)
+        while time.time()<e and not s.dead and s.st.have<s.rate*sec and not s.st.end: time.sleep(.005)
         return s.st.have>0
     def follow(s,old):
         """the level of the song is already known from the place before"""
-        if old and old.st: s.st.lv=[(q[0]-old.st.have,q[1],q[2]) for q in old.st.lv]+s.st.lv
+        if old and old.st: s.st.lv=[(q[0]-old.st.have,q[1],q[2]) for q in old.st.lv]+s.st.lv; s.st.fx.find.known=[dict(k) for k in old.st.fx.find.known]     # also where the song was cut
     def close(s):
         s.dead=True
         if s.st:
@@ -104,9 +104,11 @@ class Silence:
     def follow(s,old): pass
     def close(s): s.st.dead=True
 class Song:
+    mk=None   # AirPlay sends song after song in one piece: (title, where the present one began, its length, when we were told)
+    FAR=4.5   # a running sound: so many seconds must be in hand at the start when the clipping repair is on, it has to know what comes; without it the sound starts at once
     LEAD=2.0; FIRST=3.0; HOP=2.4; N=itertools.count(1)   # seconds that HQPlayer is given ahead: while it plays, at the start (it takes 2.5 s at once), after a jump
-    def __init__(s,src,tag,hq,at=0.,log=print):
-        s.id=next(s.N); s.src=src; s.tag=tag; s.hq=hq; s.log=log; s.part=Part(src,max(0.,at)); s.rate=s.part.rate; s.dur=s.part.dur; cap=FULL//(8*s.rate)
+    def __init__(s,src,tag,hq,at=0.,log=print,live=False):
+        s.live=live; s.id=next(s.N); s.src=src; s.tag=tag; s.hq=hq; s.log=log; s.part=Part(src,max(0.,at),0,live); s.rate=s.part.rate; s.dur=s.part.dur; cap=FULL//(8*s.rate)
         if not s.dur or s.dur+600>cap: s.part.close(); raise ValueError(f'length {s.dur:.0f} s at {s.rate} Hz')
         s.sec=int(min(s.dur+SPARE,cap)); s.size=s.sec*s.rate*8+44; s.gen=0; s.v=0; s.base=0; s.pp=(0,time.time(),0.); s.heard=s.over=s.done=False; s.next=None; s.lk=threading.Lock(); s.jump=None; s.served=0; s.t=time.time()
     def head(s): n=s.sec*s.rate*8; return b'RIFF'+struct.pack('<I',n+36)+b'WAVEfmt '+struct.pack('<IHHIIHH',16,1,2,s.rate,s.rate*8,8,32)+b'data'+struct.pack('<I',n)
@@ -114,6 +116,7 @@ class Song:
         """second of the WAV that is being heard. HQPlayer does not answer while it waits for sound: then the clock counts,
         else both would wait for each other"""
         a,t,p=s.pp; return p+time.time()-t if a==2 else p
+    def song(s): return s.mk if s.mk and time.time()-s.mk[3]<12 else None
     def now(s): return min(s.dur,s.part.at+max(0.,s.pos()-s.base/s.rate))
     def watch(s,g):
         while s.gen==g and not s.done:
@@ -128,13 +131,13 @@ class Song:
     def listener(s):
         """HQPlayer opens the song: the first time where it was asked to begin, later (stopped, then played again) from the start"""
         s.gen+=1; g=s.gen
-        if s.heard or s.over or s.v>s.rate*5: old,s.part=s.part,Part(s.src,0.,s.rate); old.close()
+        if s.heard or s.over or s.v>s.rate*5: old,s.part=s.part,Part(s.src,0.,s.rate,s.live); old.close()
         s.heard=s.over=False; s.pp=(0,time.time(),0.); return g
     def play(s,g,rack,write):
         """everything HQPlayer gets: the song, and after every jump the new place, always from a whole second on"""
         s.v=s.base=0; part=s.part; out=lambda y:write(np.round(y*2**31).astype('<i4').T.tobytes()); threading.Thread(target=s.watch,args=(g,),daemon=True).start()
         while part and s.gen==g:
-            st=part.st; part.first(); v=st.drive(0); rack.drive=0. if v is None else v; rack.begin(s.rate,st.get(0,s.rate)); skip=rack.lag(); at=0; td=time.time(); s.base=s.v; s.part=part; part=None; told=False; end=False
+            st=part.st; part.first(); v=st.drive(0); rack.drive=0. if v is None else v; rack.begin(s.rate,st.get(0,s.rate,True)); skip=rack.lag(); at=0; td=time.time(); s.base=s.v; s.part=part; part=None; told=False; end=False
             def tell():
                 nonlocal told
                 if not told and s.jump and s.base: told=True; s.jump[1]=s.base//s.rate; s.jump[0].set()
@@ -168,7 +171,7 @@ class Song:
         """goes on at second 'to' of the song; returns the second of the WAV where that is, None if the WAV is finished"""
         with s.lk:
             if s.over or s.done or not s.gen: return None
-            t0=time.time(); g=s.gen; to=max(0.,min(float(to),s.dur)); nx=Silence(to,max(.5,s.dur-to),s.rate) if end else Part(s.src,to,s.rate)
+            t0=time.time(); g=s.gen; to=max(0.,min(float(to),s.dur)); nx=Silence(to,max(.5,s.dur-to),s.rate) if end else Part(s.src,to,s.rate,s.live)
             if not nx.first() and not end: nx.close(); return None
             nx.follow(s.part); s.jump=j=[threading.Event(),None]; old=s.part; s.next=nx
             with old.st.cv: old.st.dead=True; old.st.cv.notify_all()

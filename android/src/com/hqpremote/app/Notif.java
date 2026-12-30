@@ -9,8 +9,8 @@ import android.content.Intent;
 
 /** Notification channels and helpers. */
 final class Notif {
-    static final String CH_ALERT = "alerts", CH_POWER = "power", CH_MONITOR = "monitor";
-    static final int ID_MONITOR = 1, ID_POWER = 2;
+    static final String CH_ALERT = "alerts", CH_POWER = "power", CH_MONITOR = "monitor", CH_SOUND = "sound";
+    static final int ID_MONITOR = 1, ID_POWER = 2, ID_SOUND = 3, ID_SOUND_END = 4;
 
     private Notif() {}
 
@@ -25,6 +25,7 @@ final class Notif {
                 NotificationManager.IMPORTANCE_MIN);
         m.setShowBadge(false);
         nm.createNotificationChannel(m);
+        nm.createNotificationChannel(new NotificationChannel(CH_SOUND, c.getString(R.string.s_title), NotificationManager.IMPORTANCE_LOW));
     }
 
     static PendingIntent openApp(Context c) {
@@ -46,11 +47,16 @@ final class Notif {
                 .build();
     }
 
-    static void show(Context c, int id, String channel, String title, String text) {
+    static void show(Context c, int id, String channel, String title, String text) { show(c, id, channel, title, text, null); }
+
+    /** to: what a tap opens, null for the app itself. */
+    static void show(Context c, int id, String channel, String title, String text, Intent to) {
         channels(c);
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         try {
-            if (nm != null) nm.notify(id, build(c, channel, title, text, false));
+            Notification n = build(c, channel, title, text, false);
+            if (to != null) n.contentIntent = PendingIntent.getActivity(c, id, to.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE);
+            if (nm != null) nm.notify(id, n);
         } catch (SecurityException ignored) {          // notifications not allowed
         }
     }

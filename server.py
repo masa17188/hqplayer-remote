@@ -34,7 +34,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 from xml.sax.saxutils import quoteattr
 
-VERSION = "1.2.4"
+VERSION = "1.3.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG_FILE = os.path.join(HERE, "config.json")
 STATE_FILE = os.path.join(HERE, "last_profile.json")
@@ -450,7 +450,7 @@ def _read_signature(path: str):
         root = ET.parse(path).getroot()
     except Exception:
         return None
-    keep = {"defaults": None, "engine": ("type",), "network": ("address", "device"),
+    keep = {"defaults": None, "engine": ("type", "short_buffer"), "network": ("address", "device", "period_time"),
             "matrix": ("enabled", "name")}
     parts = []
     for tag, attrs in keep.items():
@@ -3399,13 +3399,17 @@ def _roon_msg(m: dict):
     if m.get("t") == "state":
         if m["paired"] != ROON["paired"]:
             log("roon: " + (f"connected to {m['core']}" if m["paired"] else "not connected"))
+        new = {z["id"]: dict(z, at=now) for z in m["zones"]}
+        for k, z in new.items():
+            _roon_from(ROON["zones"].get(k), z)
         ROON.update(seen=bool(m.get("seen")), paired=bool(m["paired"]), browse=bool(m.get("browse")), core=m.get("core", ""),
-                    addr=f"{m['host']}:{m['port']}" if m.get("host") else "",
-                    zones={z["id"]: dict(z, at=now) for z in m["zones"]})
+                    addr=f"{m['host']}:{m['port']}" if m.get("host") else "", zones=new)
     elif m.get("t") == "seek":
         z = ROON["zones"].get(m["zone"])
         if z:
+            old = dict(z)
             z.update(seek=m["seek"], at=now)
+            _roon_from(old, z)
     elif m.get("t") == "queue":
         ROON["queue"] = {"zone": m["zone"], "items": m["items"]}
     elif m.get("t") == "reply":
@@ -3414,6 +3418,14 @@ def _roon_msg(m: dict):
             w["data"] = m.get("data")
             w["error"] = m.get("error")
             w["done"].set()
+
+
+def _roon_from(old, z: dict):
+    """z["from"]: where in the song the music (re)started; Roon counts on from there before anything is heard."""
+    s = float(z.get("seek") or 0)
+    same = bool(old) and "from" in old and (old["title"], old.get("length"), old["state"]) == (z["title"], z.get("length"), z["state"])
+    z["from"] = old["from"] if same and abs(s - _roon_pos(old)) <= 1.5 else s
+    z["since"] = old.get("since", 0.0) if old and old["state"] == z["state"] else time.time()
 
 
 def _roon_cmd(cmd: str, zone: str, arg=None, wait: float = 4):
@@ -3446,6 +3458,16 @@ def _roon_ask(cmd: str, zone: str, arg=None, wait: float = 10) -> tuple:
 
 def _roon_seek(zone: str, sec: float):
     LOOP["quiet"] = time.time() + 2.0
+    z = ROON["zones"].get(zone) or {}
+    if _is_vst(z):                                        # the workshop knows when it is heard
+        a, was = _vst_at() or {}, dict(z)
+        VSTP["skip"] = (a.get("n"), time.time() + 6)
+        z.update({"seek": round(sec), "at": time.time(), "from": float(round(sec))})
+        err = _roon_cmd("seek", zone, round(sec))
+        if err:
+            VSTP["skip"] = (None, 0.0)
+            z.update({k: was.get(k) for k in ("seek", "at", "from")})
+        return err
     _clock_jump(round(sec))
     err = _roon_cmd("seek", zone, round(sec))
     if err:
@@ -3458,7 +3480,8 @@ def _roon_seek(zone: str, sec: float):
 # HQPlayer's own position is exact, but counts from the start of the stream. So: after a jump made
 # here the place in the track is known (base) and HQPlayer's position is added to it. Without such
 # a jump Roon's position is used, corrected by the lead learned from earlier jumps.
-CLOCK = {"base": None, "pos": 0.0, "at": 0.0, "reset": 0.0, "target": None, "start": 0.0, "title": "", "lead": None}
+CLOCK = {"base": None, "pos": 0.0, "at": 0.0, "reset": 0.0, "target": None, "start": 0.0, "title": "", "lead": None,
+         "born": 0.0, "left": 0.0, "wait": 0.0, "own": False}
 HEARD = 0.5           # HQPlayer's position is this far ahead of what the DAC plays
 
 
@@ -3474,24 +3497,37 @@ def _clock_jump(target: float, start: float = 0.0):
 
 
 def _clock_feed(pos: float, z: dict):
-    """Take in HQPlayer's position (it moves about once a second)."""
-    c, now = CLOCK, time.time()
+    """Take in HQPlayer's position. It moves about once a second, and stays at 0 for the first 2.5 s of a stream."""
+    _clock_take(pos, z)
+    if z.get("title") == CLOCK["title"]:
+        CLOCK["left"] = float(z.get("length") or 0) - _zone_pos(z)
+
+
+def _clock_take(pos: float, z: dict):
+    c, now, start = CLOCK, time.time(), float(z.get("from", z.get("seek") or 0))
     if c["lead"] is None:
         c["lead"] = float(prefs().get("roon_lead", 0) or 0)
     if z.get("title") != c["title"]:
-        if c["title"]:                                    # next track in the same stream
-            c.update(base=None, target=None, reset=now)
+        if c["title"] and pos < 4 and now - c["born"] < 2:  # the next song, and its stream has begun already
+            c.update(base=start, target=None, own=False)
+        elif c["title"]:                                  # the same stream goes on, or (somebody pressed "next") a new one comes at once
+            c.update(base=None, target=None, reset=now, wait=now if c["left"] > 6 else 0.0)
         c["title"] = z.get("title", "")
-    if pos == c["pos"]:
-        return
-    if pos < c["pos"]:                                    # a new stream
+    if pos < c["pos"] or c["base"] is None and c["target"] is None and not c["pos"] and pos < 4:       # a new stream
         if c["target"] is None:
             r = c.get("resume")                           # paused here for a switch: goes on from there
-            c.update(base=r[0] if r and now - r[1] < 12 else None, reset=now, resume=None)
-        c.update(pos=pos, at=now)
+            r = r if r and now - r[1] < 12 else None
+            c.update(base=r[0] if r else start, own=bool(r), reset=now, resume=None)
+        c.update(pos=pos, at=now, born=now - pos, wait=0.0)
         if not pos:
             return
+    elif pos == c["pos"]:
+        if not pos and c["base"] is not None and not c["own"]:
+            c["base"] = start                             # Roon may tell the place a moment later
+        return
     c.update(pos=pos, at=now)
+    if c["wait"] and now - c["wait"] > 3:
+        c["wait"] = 0.0
     if c["target"] is not None:
         if now - c["reset"] > 12 or pos < now - c["reset"] + 2:       # really the new stream
             c.update(base=c["target"], target=None)
@@ -3507,14 +3543,76 @@ def _clock_feed(pos: float, z: dict):
         c["base"] = None
 
 
+# Through the Tone Lab the sound comes about five seconds after Roon has begun to count, and Roon's count is right
+# later on. The workshop knows how much of a song was heard: the position waits at the start until then.
+VSTP = {"n": None, "off": None, "a": None, "t": 0.0, "skip": (None, 0.0)}
+
+
+def _is_vst(z: dict) -> bool:
+    return bool(z) and bool(VSTW["up"]) and z.get("name") == VSTW["zone"]
+
+
+def _vst_at():
+    """{n: number of the song, p: seconds of it that were heard, run} from the workshop, asked at most four times a second"""
+    c, now = VSTP, time.time()
+    if now - c["t"] > 0.25:
+        c["t"] = now
+        try:
+            code, body = _vst_ask("/at", timeout=1.5)
+            c["a"] = dict(json.loads(body), t=time.time()) if code == 200 else None
+        except (OSError, ValueError):
+            c["a"] = None
+    a = c["a"]
+    return dict(a, p=a["p"] + (min(0.6, time.time() - a["t"]) if a["run"] and a["p"] > 0 else 0)) if a else None
+
+
+def _vst_pos(z: dict) -> tuple:
+    """(position in the song, still waiting for the sound?)"""
+    a, c = _vst_at(), VSTP
+    go = z["state"] in ("playing", "loading")
+    if a is None:                                         # no answer: Roon's own count
+        return max(0.0, _roon_pos(z) - HEARD), False
+    start = float(z.get("from", z.get("seek") or 0))
+    if not go and a["p"] <= 0:
+        return float(z.get("seek") or 0), False
+    if not a["n"] or a["p"] <= 0 or a["n"] == c["skip"][0] and time.time() < c["skip"][1]:
+        if a["n"] and a["n"] != c["skip"][0]:
+            c.update(n=a["n"], off=start)
+        return start, go
+    if a["n"] != c["n"]:                                  # the next song without a gap: Roon counts right
+        c.update(n=a["n"], off=None)
+    if c["off"] is not None and a["p"] > 6 and go and time.time() - z["at"] < 2 and abs(c["off"] + a["p"] - _roon_pos(z)) > 3:
+        c["off"] = None
+    return (max(0.0, _roon_pos(z) - HEARD) if c["off"] is None else c["off"] + max(0.0, a["p"] - HEARD)), False
+
+
+def _clock_still(z: dict) -> bool:
+    """Roon's own zone: a new song that is not heard yet"""
+    c, now = CLOCK, time.time()
+    if z["state"] == "loading":
+        return True
+    return z["state"] == "playing" and c["target"] is None and z["title"] == c["title"] and (
+        c["base"] is None and now - c["wait"] < 8 or c["base"] is not None and not c["pos"] and now - c["at"] < 0.7)
+
+
 def _zone_pos(z: dict) -> float:
-    c = CLOCK
+    if _is_vst(z):
+        return _vst_pos(z)[0]
+    c, now = CLOCK, time.time()
     playing = z["state"] == "playing"
+    if z["state"] == "loading":
+        return float(z.get("seek") or 0)                  # not heard yet
+    if c["title"] and z["title"] != c["title"]:           # the next song: what was measured belongs to the last one
+        return max(0.0, _roon_pos(z) + (max(0.0, (c["lead"] or 0) - HEARD) if c["left"] < 6 and playing else 0.0))
     if c["target"] is not None:
-        return c["target"] + (max(0.0, time.time() - c["start"]) if playing else 0.0)
+        return c["target"] + (max(0.0, now - c["start"]) if playing else 0.0)
+    if c["base"] is not None and not c["pos"] and now - c["at"] < 8:      # a new stream: heard after about 0.7 s, HQPlayer tells later
+        return max(0.0, c["base"] - (HEARD if c["own"] else 0.0) + (max(0.0, now - c["at"] - 0.7) if playing else 0.0))
     if c["base"] is not None:
-        run = min(1.6, time.time() - c["at"]) if playing else 0.0
+        run = max(0.0, min(1.6, now - max(c["at"], z.get("since", 0.0)))) if playing else 0.0
         return max(0.0, c["base"] + c["pos"] + run - HEARD)
+    if playing and now - c["wait"] < 8:
+        return float(z.get("from", z.get("seek") or 0))
     return max(0.0, _roon_pos(z) + max(0.0, (c["lead"] or 0) - HEARD))
 
 
@@ -3589,9 +3687,11 @@ def roon_state():
            "can": {k: bool(z.get("can_" + k)) for k in ("play", "pause", "next", "prev")} if z else None}
     if z and z["title"]:
         busy = SWITCHING["to"] and LOOP["on"]
+        pos, still = _vst_pos(z) if _is_vst(z) else (_zone_pos(z), _clock_still(z))
         out["now" if z["state"] != "stopped" else "last"] = {"title": z["title"], "artist": z["artist"], "album": z.get("album", ""), "image": z.get("image", ""),
                       "length": z.get("length") or 0, "can_seek": z["can_seek"],
-                      "pos": LOOP["start"] if busy else round(_zone_pos(z), 1), "playing": z["state"] == "playing" and not busy}
+                      "pos": LOOP["start"] if busy else round(pos, 1), "playing": z["state"] == "playing" and not busy,
+                      "loading": z["state"] == "loading" and not busy, "still": bool(still) and not busy}
     if LOOP["on"]:
         out["loop"] = {"start": LOOP["start"], "len": LOOP["len"], "end": _loop_end(), "title": LOOP["title"]}
     return out
@@ -3926,7 +4026,7 @@ def _loop_loop():
     while True:
         time.sleep(0.15 if LOOP["on"] else 0.5)
         z = _loop_zone() or _pick_zone()
-        if z and z["state"] == "playing" and (LOOP["on"] or time.time() - WATCHED[0] < 6):
+        if z and z["state"] == "playing" and not _is_vst(z) and (LOOP["on"] or time.time() - WATCHED[0] < 6):
             pos = _hqp_pos()[1]
             if pos is not None:
                 _clock_feed(pos, z)
@@ -4231,6 +4331,143 @@ def vst_brief():
     return {"up": VSTW["up"], "on": VSTW["brief"], "other": _vst_other()} if VST_OK else None
 
 
+# ---- the outline of the song for the progress bar: how loud from place to place, where it is clipped or harsh ------
+WAVES = {"lock": threading.Lock(), "t": 0.0, "st": None, "k": None, "w": None, "asked": 0.0, "kept": 0.0, "more": True}
+WAVE_DB = os.path.join(HERE, "waves.db")                        # songs seen so far, so that the next time the bar is there at once
+
+
+def _wave_db(key: str, w=None):
+    import sqlite3
+    try:
+        c = sqlite3.connect(WAVE_DB, timeout=3)
+        try:
+            c.execute("create table if not exists wave(k text primary key, v text, t int)")
+            if w is None:
+                r = c.execute("select v from wave where k=?", (key,)).fetchone()
+                return json.loads(r[0]) if r else None
+            c.execute("insert or replace into wave values(?,?,?)", (key, json.dumps(w, separators=(",", ":")), int(time.time())))
+            c.execute("delete from wave where k in (select k from wave order by t desc limit -1 offset 6000)")
+            c.commit()
+        finally:
+            c.close()
+    except (sqlite3.Error, ValueError, OSError) as e:
+        log(f"outline: {type(e).__name__}: {e}")
+
+
+def _wave_mix(old, new):
+    """Places that are not heard this time stay as they were known before."""
+    if not old or not new or len(old["v"]) != len(new["v"]):
+        return new or old
+    if old["full"] and not new["full"]:
+        return old
+    if not new["full"]:
+        for i, v in enumerate(new["v"]):
+            if v is None and old["v"][i] is not None:
+                for k in "vct":
+                    new[k][i] = old[k][i]
+    return new
+
+
+def _wave_ask(s: dict, phone: bool, zone: str):
+    """(outline, ask again?) from whoever hears the song or has its file."""
+    if phone:
+        d = _cast_ask("/wave") or {}
+        if d.get("title") == s["title"] and (d.get("wave") or d.get("more")):
+            return d.get("wave"), bool(d.get("more"))
+    if not (VSTW["up"] or _vst_port()):
+        return None, False
+    q = {"t": s["title"], "a": s.get("artist") or "", "l": s.get("album") or "", "len": round(s["length"]), "live": "1" if phone or zone == VSTW["zone"] else ""}
+    code, body = _vst_ask("/wave?" + "&".join(k + "=" + urllib.parse.quote(str(v)[:300], safe="") for k, v in q.items()))
+    d = json.loads(body) if code == 200 else {}
+    return d.get("wave"), bool(d.get("more"))
+
+
+def wave_state() -> dict:
+    c = WAVES
+    st = c["st"] if time.time() - c["t"] < 3 and c["st"] else status()
+    phone, roon, now = st.get("phone"), st.get("roon") or {}, st.get("now") or {}
+    s = phone or roon.get("now") or roon.get("last")
+    if not s and now.get("song") and st.get("state") != "stopped":
+        s = {"title": now["song"], "artist": now.get("artist"), "album": now.get("album"), "length": now.get("length") or 0, "pos": now.get("position") or 0,
+             "playing": st.get("state") == "playing"}
+    if not s or not s.get("title") or not s.get("length") or st.get("blind"):
+        return {"ok": True, "title": "", "wave": None, "more": bool(s)}
+    key = "\x1f".join([str(s.get(k) or "") for k in ("title", "artist", "album")] + [str(round(s["length"]))])
+    with c["lock"]:
+        if key != c["k"]:
+            if c["w"] and c["k"]:
+                _wave_db(c["k"], c["w"])
+            c.update(k=key, w=_wave_db(key), asked=0.0, kept=time.time(), more=True)
+        if not (c["w"] or {}).get("full") and time.time() - c["asked"] > 1.5:
+            try:
+                w, c["more"] = _wave_ask(s, bool(phone), roon.get("zone") or "")
+                if w:
+                    w = _wave_mix(c["w"], w)
+                    w["full"] = w["full"] or sum(v is None for v in w["v"]) <= len(w["v"]) * .015
+                    c["w"] = w
+                    if w["full"] or time.time() - c["kept"] > 20:
+                        _wave_db(key, w)
+                        c["kept"] = time.time()
+            except (OSError, ValueError, KeyError) as e:
+                log(f"outline: {type(e).__name__}: {e}")
+            c["asked"] = time.time()
+        w = c["w"]
+        return {"ok": True, "title": s["title"], "artist": s.get("artist") or "", "len": s["length"], "pos": s["pos"], "run": bool(s["playing"]), "wave": w,
+                "more": bool(c["more"]) and not (w or {}).get("full")}
+
+
+_PHONE_SONG = {"t": 0.0, "d": None}
+
+
+def _phone_song():
+    """What the casting program knows of the song a phone plays now, None when no phone plays. Asked once a second at most."""
+    c = _PHONE_SONG
+    if time.time() - c["t"] > 1:
+        d = _cast_ask("/now") if CAST["up"] else None
+        c.update(t=time.time(), d=d if d and d.get("no") and not d.get("done") else None)
+    return c["d"]
+
+
+def _vst_here():
+    z = next((x for x in list(ROON["zones"].values()) if x["name"] == VSTW["zone"]), None)
+    return z if z and z["state"] in ("playing", "paused") else None
+
+
+def _vst_song(phone: bool):
+    """Title, artist, album and picture for the page of the check-up. phone: the song comes from a phone, not from Roon."""
+    if phone:
+        d = _phone_song()
+        return d and {"title": d.get("title") or d.get("app") or "", "artist": d.get("artist") or "", "album": d.get("album") or "",
+                      "image": f"cast{d['no']}t{d['t']}" if d.get("art") else ""}
+    z = _vst_here()
+    return z and {k: z.get(k) or "" for k in ("title", "artist", "album", "image")}
+
+
+def _vst_where() -> str:
+    """Which song is playing and how far it is. Roon joins an album to one stream, AirPlay everything: the workshop cannot see it."""
+    d = _phone_song()
+    a = (d or {}).get("air")
+    if a and a.get("len"):                                     # AirPlay; a little less than the position, so that nothing of the song before counts
+        return "pat=%.1f&len=%d&pk=%s" % (max(0, a["pos"] - 1.5), int(a["len"]), urllib.parse.quote(str(d.get("title") or "")[:120], safe=""))
+    z = _vst_here()
+    if not z:
+        return ""
+    k = "\x1f".join(str(z.get(n) or "") for n in ("title", "artist", "album"))
+    return "at=%.1f&len=%d&k=%s" % (max(0, _zone_pos(z)), int(z.get("length") or 0), urllib.parse.quote(k[:200], safe="")) if z.get("title") else "at=%.1f" % max(0, _zone_pos(z))
+
+
+def vst_unstick():
+    """The workshop hangs: it holds its port but has not answered for 40 s. Ended here, the loop then starts it again.
+    Only the program that told us its own number before, and only while that one still holds the port."""
+    VSTW["mute"] = 0.0
+    pid = VSTW.get("pid")
+    o = subprocess.run(["netstat", "-ano", "-p", "TCP"], capture_output=True, text=True, errors="replace", creationflags=NO_WINDOW, timeout=20).stdout
+    if pid and pid in [int(x) for x in re.findall(r"127\.0\.0\.1:8771\s+0\.0\.0\.0:0\s+\S+\s+(\d+)", o)]:
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], capture_output=True, creationflags=NO_WINDOW, timeout=20)
+        VSTW["pid"] = None
+        log("workshop: did not answer for 40 s, ended; starting it again")
+
+
 def _vst_loop():
     if not VST_OK:
         return
@@ -4239,9 +4476,9 @@ def _vst_loop():
         try:
             up = False
             if _vst_port():
-                d = json.loads(_vst_ask("/info", timeout=3)[1])
+                d = json.loads(_vst_ask("/info?" + _vst_where(), timeout=3)[1])
                 up = True
-                VSTW.update(zone=d.get("zone") or "VST", brief=[[q["st"], q["n"], q["v"], q["pic"]] for q in
+                VSTW.update(pid=d.get("pid"), mute=0.0, zone=d.get("zone") or "VST", brief=[[q["st"], q["n"], q["v"], q["pic"]] for q in
                             (dict(v, st=k) for k, v in d["sel"].items() if v["on"])] if d["on"] else [])
                 if VSTW["fails"] and time.time() - VSTW["t0"] > 120:
                     VSTW["fails"] = 0
@@ -4254,6 +4491,12 @@ def _vst_loop():
             if time.time() - last > 60:
                 last = time.time()
                 log(f"workshop: {type(e).__name__}: {e}")
+            try:
+                VSTW["mute"] = (VSTW.get("mute") or time.time()) if _vst_port() else 0.0
+                if VSTW["mute"] and time.time() - VSTW["mute"] > 40 and prefs().get("vst") is True:
+                    vst_unstick()
+            except Exception as x:
+                log(f"workshop: {type(x).__name__}: {x}")
         time.sleep(2 if VSTW["up"] or time.time() - VSTW["t0"] < 30 else 5)
 
 
@@ -4263,6 +4506,7 @@ def _vst_loop():
 CAST_FILE = os.path.join(HERE, "cast.py")
 CAST_PORT = int(CFG["cast_port"])
 CAST_OK = os.path.isfile(CAST_FILE)
+AIR_OK = CAST_OK and all(os.path.isfile(os.path.join(HERE, *f)) for f in (("airplay.py",), ("bonjour.py",), ("airplay", "shairport-sync.exe")))
 CAST = {"up": False, "hq": False, "ffmpeg": False, "other": False, "t0": 0.0, "fails": 0}
 _CAST_WAKE = threading.Event()
 
@@ -4300,6 +4544,11 @@ def phone_now(stt, now: dict):
     fx = d.get("fx")
     if fx:                                                     # through the workshop: HQPlayer's time is not the song's
         now = {**now, "length": fx["dur"], "position": min(fx["at"] + max(0.0, now["position"] - fx["v"]), fx["dur"])}
+    a = d.get("air")
+    if a is not None:                                          # an iPhone, iPad or Mac, or all sound of an Android phone: it is operated there
+        return {"title": d.get("title") or a.get("name") or d.get("app") or "AirPlay", "artist": d.get("artist") or "", "album": d.get("album") or "", "app": d.get("app") or "AirPlay",
+                "image": f"cast{m[1]}t{d['t']}" if d.get("art") else "", "length": a["len"], "pos": a["pos"], "playing": stt.get("state") == "2" and not a["still"],
+                "can_seek": False, "no": int(m[1]), "file": None, "air": True}
     if d.get("next"):                                          # "next" was pressed, the app is sending a new song
         return over(d)
     return {"title": d.get("title") or now.get("song") or "", "artist": d.get("artist") or now.get("artist") or "",
@@ -4319,7 +4568,7 @@ def phone_cmd(data: dict) -> dict:
         return {"ok": False, "error": "blind"}
     stt = hqp('<Status subscribe="0"/>')
     p = phone_now(stt, _now_playing(stt))
-    if not p or p.get("waiting") or (cmd in ("seek", "next") and not p["can_seek"]):
+    if not p or p.get("waiting") or p.get("air") or (cmd in ("seek", "next") and not p["can_seek"]):
         return {"ok": False, "error": "phone_idle"}
     end = max(0, int(p["length"]) - 3)                         # the app needs a second to notice where the song is
     pos = {"next": int(p["length"]), "previous": 0}.get(cmd, max(0, min(float(data.get("pos") or 0), end)))
@@ -4334,7 +4583,7 @@ def phone_cmd(data: dict) -> dict:
 
 
 def cast_brief():
-    return {k: CAST[k] for k in ("up", "hq", "ffmpeg", "other")} if CAST_OK else None
+    return {**{k: CAST[k] for k in ("up", "hq", "ffmpeg", "other")}, "air": bool(CAST.get("shown")) if AIR_OK else None} if CAST_OK else None
 
 
 def _cast_loop():
@@ -4342,7 +4591,8 @@ def _cast_loop():
         return
     while True:
         try:
-            want, d = prefs()["cast"], _cast_ask("/info")
+            pf = prefs()
+            want, d = pf["cast"] or bool(pf["air"] and AIR_OK), _cast_ask("/info")      # one program serves both
             other = bool(d) and os.path.normcase(d.get("home") or "") != os.path.normcase(HERE)
             if other:                              # another copy of HQP Remote is casting: leave it alone
                 d = None
@@ -4355,14 +4605,18 @@ def _cast_loop():
             if want and not d and not other and CAST["fails"] < 5 and time.time() - CAST["t0"] > 20:
                 CAST.update(t0=time.time(), fails=CAST["fails"] + 1)
                 subprocess.Popen([sys.executable, "-X", "utf8", "-I", CAST_FILE, str(CAST_PORT)], cwd=HERE,
-                                 env=dict(os.environ, HQPR_HQP_PORT=str(CFG["control_port"]), HQPR_VST_PORT=str(VST_PORT)), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                 env=dict(os.environ, HQPR_HQP_PORT=str(CFG["control_port"]), HQPR_VST_PORT=str(VST_PORT), HQPR_DLNA="1" if pf["cast"] else "0"), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                  stderr=subprocess.DEVNULL, creationflags=NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP)
                 log("casting: started")
                 time.sleep(2)
                 d = _cast_ask("/info")
             if d and time.time() - CAST["t0"] > 120:
                 CAST["fails"] = 0
-            CAST.update(up=bool(d), hq=bool(d and d.get("hq")), ffmpeg=bool(d and d.get("ffmpeg")), other=other)
+            if d and "dlna" in d and d["dlna"] is not prefs()["cast"]:   # DLNA is switched while AirPlay goes on
+                _cast_ask("/dlna/on" if prefs()["cast"] else "/dlna/off")
+            if d and AIR_OK and d.get("air") is not prefs()["air"]:      # AirPlay is switched while it runs
+                _cast_ask("/air/on" if prefs()["air"] else "/air/off")
+            CAST.update(up=bool(d), hq=bool(d and d.get("hq")), ffmpeg=bool(d and d.get("ffmpeg")), other=other, shown=bool(d and d.get("shown")))
         except Exception as e:
             CAST.update(up=False, hq=False)
             log(f"casting: {type(e).__name__}: {e}")
@@ -4379,7 +4633,8 @@ def prefs() -> dict:
     if not isinstance(d.get("ready_profile"), str):
         d["ready_profile"] = ""
     d["eco"] = d.get("eco") is True
-    d["cast"] = d.get("cast") is True          # off until somebody wants it: it opens a port to the home network
+    d["cast"] = d.get("cast") is not False     # on from the start; a "false" that is already in the file stays: also after an update
+    d["air"] = d["air"] is True if "air" in d else d["cast"]      # AirPlay: the same, and off for everybody who had casting off before there was AirPlay
     return d
 
 
@@ -4399,12 +4654,15 @@ def save_prefs(data: dict) -> dict:
     if "cast" in data:
         d["cast"] = data["cast"] is True
         CAST["fails"] = 0
+    if "air" in data:
+        d["air"] = data["air"] is True
+        CAST["fails"] = 0
     with _FILE_LOCK:
         _write_json(PREFS_FILE, d)
     if "eco" in data:
         _ECO["key"] = None                                     # decide again
         _MON_WAKE.set()
-    if "cast" in data:
+    if "cast" in data or "air" in data:
         _CAST_WAKE.set()
     return {"ok": True, "prefs": d}
 
@@ -4539,7 +4797,13 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/status":
             if not self._pin_ok():
                 return self._json({"ok": False, "error": "pin"}, 401)
-            return self._json(status())
+            d = status()
+            WAVES.update(t=time.time(), st=d)
+            return self._json(d)
+        if path == "/api/wave":
+            if not self._pin_ok():
+                return self._json({"ok": False, "error": "pin"}, 401)
+            return self._json(wave_state())
         if path == "/api/options":
             if not self._pin_ok():
                 return self._json({"ok": False, "error": "pin"}, 401)
@@ -4591,18 +4855,25 @@ class Handler(BaseHTTPRequestHandler):
             with open(os.path.join(VST_DIR, "page.html"), "rb") as f:
                 return self._send(200, f.read(), "text/html; charset=utf-8")
         if path.startswith("/api/vst/") and VST_OK:
-            m = re.fullmatch(r"/api/vst/(photos/[a-z0-9]+\.jpg|photos/CREDITS\.txt|serif\.woff)", path)
+            m = re.fullmatch(r"/api/vst/(photos/[a-z0-9]+\.(?:jpg|webp)|photos/CREDITS\.txt|serif\.woff)", path)
             if m:                               # pictures of the page: nothing personal, and CSS cannot send a password
                 fn = os.path.join(VST_DIR, *m.group(1).split("/"))
                 if not os.path.isfile(fn):
                     return self._send(404, b"", "text/plain")
                 with open(fn, "rb") as f:
-                    return self._send(200, f.read(), {"g": "image/jpeg", "t": "text/plain; charset=utf-8", "f": "font/woff"}[fn[-1]], "private, max-age=86400")
+                    return self._send(200, f.read(), {"g": "image/jpeg", "p": "image/webp", "t": "text/plain; charset=utf-8", "f": "font/woff"}[fn[-1]], "private, max-age=86400")
             if not self._pin_ok():
                 return self._json({"ok": False, "error": "pin"}, 401)
             if path in ("/api/vst/info", "/api/vst/unit"):
                 try:
-                    code, body = _vst_ask(self.path[8:]) if VSTW["up"] or _vst_port() else (0, b"")
+                    p = self.path[8:]
+                    if path.endswith("info"):       # where the song is, for the workshop's check-up (Roon joins an album to one stream)
+                        p += ("&" if "?" in p else "?") + _vst_where()
+                    code, body = _vst_ask(p) if VSTW["up"] or _vst_port() else (0, b"")
+                    if code == 200 and path.endswith("info") and body.endswith(b"}"):
+                        phone = b'"phone": true' in body or b'"other": "phone"' in body
+                        song = None if b'"other": true' in body else _vst_song(phone)
+                        body = body[:-1] + b', "song": ' + json.dumps(song).encode() + b"}"
                 except OSError:
                     code = 0
                 return self._send(code, body, "application/json; charset=utf-8") if code else \

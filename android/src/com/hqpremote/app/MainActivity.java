@@ -363,5 +363,16 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface public void wake() { ui.post(MainActivity.this::wake); }
         @JavascriptInterface public void settings() { ui.post(MainActivity.this::openSettings); }
+        /** All sound of this phone to HQPlayer: on asks Android's questions first. */
+        @JavascriptInterface public void sound(boolean on) {
+            ui.post(() -> {
+                if (on) startActivity(new Intent(MainActivity.this, CastActivity.class));
+                else SoundService.stop(MainActivity.this);
+            });
+        }
+        /** "" when off, else what the PC says (see SoundLink); "none" on Android 9 and earlier. */
+        @JavascriptInterface public String soundState() {
+            return Build.VERSION.SDK_INT < 29 ? "none" : SoundService.running ? SoundService.word : "";
+        }
     }
 }

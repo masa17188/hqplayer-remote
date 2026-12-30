@@ -49,4 +49,26 @@
     <string name="k_dac">在等解码器开机</string>
     <string name="k_schedule">定时任务失败</string>
     <string name="k_ready">开机后启动失败</string>
+
+    <string name="s_title">手机声音投到 HQPlayer</string>
+    <string name="s_tile">投声音到 HQP</string>
+    <string name="s_t_on">正在投放 · 点击停止</string>
+    <string name="s_t_wait">等待声音 · 点击停止</string>
+    <string name="s_t_off">点击开始</string>
+    <string name="s_stop">停止</string>
+    <string name="s_connecting">正在连接电脑…</string>
+    <string name="s_plays">正在投放，手机已静音。声音会比画面晚几秒。</string>
+    <string name="s_loud">正在投放。这台手机一静音就录不到声音，所以没有静音。</string>
+    <string name="s_silent">已连接，还没收到声音。请播放；如果正在播放，说明这个 App 不允许录音。</string>
+    <string name="s_quiet">已连接，现在没有声音。</string>
+    <string name="s_busy">电脑正在放别的音乐。要改放手机的声音，请停止后重新开始。</string>
+    <string name="s_off">电脑上的 DLNA 投放关着。请在首页“手机投歌”里打开。</string>
+    <string name="s_nohq">电脑上的 HQPlayer 没有运行。</string>
+    <string name="s_refused">HQPlayer 没有接受，正在重试…</string>
+    <string name="s_old">电脑上的 HQP Remote 版本太旧，请先更新。</string>
+    <string name="s_other">另一台手机开始投放，这台已停止。</string>
+    <string name="s_locked">手机锁屏后，安卓自动停止了投放。解锁后点这里重新开始。</string>
+    <string name="s_failed">没能开始录音：</string>
+    <string name="s_android10">需要安卓 10 或更新的系统。</string>
+    <string name="s_norec">没有录音权限，不能投放。只录其他 App 的声音，不用麦克风。</string>
 </resources>

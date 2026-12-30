@@ -1,0 +1,19 @@
+--- ../common.c.orig	2026-12-30 17:47:07.090465500 +0800
++++ common.c	2026-12-30 17:47:07.142096300 +0800
+@@ -2427,6 +2427,16 @@
+     *t++ = 0;
+   }
+ 
++  // HQP Remote: on Windows no MAC address can be read here, so the calling program hands over an ID
++  const char *given = getenv("SPS_DEVICE_ID"); // twelve hexadecimal digits
++  if ((given != NULL) && (strlen(given) == (size_t)int_length * 2)) {
++    unsigned int byte;
++    for (i = 0; (i < int_length) && (sscanf(given + 2 * i, "%2x", &byte) == 1); i++)
++      id[i] = (uint8_t)byte;
++    if (i == int_length)
++      return 0;
++  }
++
+   uint64_t wait_until = get_absolute_time_in_ns();
+   wait_until = wait_until + wait_time;
+ 

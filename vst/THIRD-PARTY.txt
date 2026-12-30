@@ -1,50 +1,59 @@
-Analog Workshop: parts by others
-================================
+HQP Remote: parts by others
+===========================
 
-The workshop's own code (engine.py, rack.py, roonlink.py, catalog.py, page.html ...) is under the MIT licence of HQP Remote.
-The parts below are included in the release zip, unchanged except where noted. Together with pedalboard the running
-workshop is a work under the GNU GPL, version 3 (licenses/GPL-3.0.txt). The complete source code of every GPL
-part is available at the address given for exactly the version that is included.
+HQP Remote's own code is under the MIT licence (LICENSE). The parts below are included in the release zip, unchanged except where
+noted. Each program runs on its own; none of them was mixed into the code of HQP Remote.
 
-Folder packages
+Folder vst\packages
   pedalboard 0.9.26 (Spotify AB)            GPL-3.0    https://github.com/spotify/pedalboard/tree/v0.9.26
   numpy 2.4.4 (NumPy Developers)            BSD-3-Clause and others, see packages/numpy-2.4.4.dist-info
                                             https://github.com/numpy/numpy/tree/v2.4.4
       Both are the official packages from pypi.org for Python 3.13; tests and development files were left out.
+      Together with pedalboard the running Tone Lab is a work under the GNU GPL, version 3 (licenses/GPL-3.0.txt).
   msvcp140.dll (Microsoft)                  Visual C++ runtime, as it comes with numpy; only used when Windows has none
 
-Folder plugins
-  Airwindows Consolidated, build 3117e4a    effects by Chris Johnson (MIT), plugin by Paul Walker (MIT); the plugin file is
-                                            GPL-3.0 because of JUCE
-                                            https://github.com/baconpaul/airwin2rack/tree/3117e4a
+Folder vst\plugins
   CHOW Tape Model 2.11.4 (J. Chowdhury)     GPL-3.0    https://github.com/jatinchowdhury18/AnalogTapeModel/tree/v2.11.4
 
-Code
+Folder airplay
+  ffmpeg.exe: FFmpeg 9.1                    LGPL-3.0 or later (licenses/LGPL-3.0.txt)
+      Built from the unchanged source ffmpeg-9.1.tar.xz, sound formats only, no GPL parts; the exact build options are printed by
+      "ffmpeg.exe -version". It reads AAC songs, videos and the files of the library scan.
+                                            https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+      SHA-256 1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433
+      This software uses code of FFmpeg (https://ffmpeg.org), licensed under the LGPL; FFmpeg is a trademark of Fabrice Bellard.
+  shairport-sync.exe: Shairport Sync 5.9    MIT-style and BSD parts, see licenses/shairport-sync.txt (Mike Brady, James Laird and others)
+      Receives AirPlay. With one small change of ours (airplay/hqpr-device-id.patch).
+                                            https://github.com/mikebrady/shairport-sync/tree/5.9
+      Contains libconfig 1.8.3 (LGPL-2.1)   https://github.com/hyperrealm/libconfig/tree/v1.8.3
+  cygavcodec, cygavutil, cygswresample      FFmpeg 9.1 libraries with the ALAC decoder only, LGPL-2.1 or later, same source as above
+  Libraries of the Cygwin project (https://cygwin.com), unchanged. The source of exactly these versions is on every Cygwin mirror,
+  folder x86_64/release, for example https://mirrors.kernel.org/sourceware/cygwin/x86_64/release/
+      cygwin1.dll      cygwin 3.6.12-1      LGPL-3.0 or later
+      cygcrypto-3.dll, cygssl-3.dll   openssl 3.5.10-1   Apache-2.0
+      cygiconv-2.dll   libiconv 1.19-2      LGPL-2.1 or later
+      cygintl-8.dll    gettext 0.26-2       LGPL-2.1 or later
+      cygpopt-0.dll    popt 1.19-1          MIT
+      cygz.dll         zlib 1.4-1           zlib licence
+      cyggcc_s-seh-1.dll   gcc 14.4.0-1     GPL-3.0 with the GCC Runtime Library Exception
+  ca.pem: list of trusted https certificates by Mozilla, MPL-2.0, as in Cygwin's ca-certificates 2026.2.94    https://www.mozilla.org/MPL/2.0/
+  You may replace every one of these files by your own build. If a source address above ever stops working, open an issue at
+  https://github.com/masa17188/hqplayer-remote and you get the source.
+
+  AirPlay, iPhone, iPad and Mac are trademarks of Apple Inc. The AirPlay receiver is not made, certified or supported by Apple.
+
+Code and data
   gramo.py: rebuilt in Python after "Gramophony" by Martin Heterjag, MIT licence
                                             https://github.com/martinheterjag/JUCE-Projects
 
-Pictures: see photos/CREDITS.txt. All photos were cropped, resized and recompressed; the edited versions of
-CC BY-SA photos are under the same licence as the original.
-Font serif.woff: subset of Noto Serif SC, (c) 2017-2023 Adobe, SIL Open Font License 1.1 (https://openfontlicense.org)
+  front.npz: the binaural stage, calculated from measurements of six dummy heads (KEMAR, Neumann KU 100 and KEMAR of SADIE II,
+  Brueel & Kjaer HATS, FABIAN, HEAD acoustics HMS II.3) and of WDR control room 7. Authors, addresses and licences of these
+  measurements are listed in spatial/CREDITS.txt. Changed by us: averaged, made symmetrical, shortened. The file itself is under
+  CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/).
+  ls59.json: impedance of one loudspeaker as an example, read off a published magazine measurement
 
-The free plugins that the page offers for download (Klanghelm IVGI, Voxengo Tube Amp,
-moenium Tube Simulator, Variety of Sound FerricTDS and TesslaSE) are NOT included. Get them from their authors' websites.
+Pictures: see photos/CREDITS.txt. The photos were cropped, resized and recompressed.
+Font serif.woff: subset of Noto Serif SC, (c) 2017-2023 Adobe, SIL Open Font License 1.1 (https://openfontlicense.org)
 
 VST is a trademark of Steinberg Media Technologies GmbH. All other names belong to their owners. None of these companies
 and authors has anything to do with HQP Remote.
-
-MIT licence of Gramophony (Copyright (c) 2020 Martin [Heterjag]), of airwin2rack (Copyright 2019-2026, Paul Walker) and of
-Airwindows (Copyright (c) Chris Johnson):
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation
-files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy,
-modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the
-Software is furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
-Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
-WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
-COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
-ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
