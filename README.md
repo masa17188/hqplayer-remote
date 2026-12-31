@@ -11,7 +11,7 @@ Tap a poster to enlarge it.
 
 <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-1-en.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-1-en.jpg" width="32%" alt="What are you really hearing? How the Tone Lab was made"></a> <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-2-en.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-2-en.jpg" width="32%" alt="Pure Tube, Vinyl and Reel tape, with formulas"></a> <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-3-en.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-3-en.jpg" width="32%" alt="Stage and texture, night listening"></a> <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-4-en.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-4-en.jpg" width="32%" alt="Album Doctor and Master repair, clipping repair"></a> <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-5-en.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-5-en.jpg" width="32%" alt="Five ways to play: Roon, DLNA, AirPlay and Android, with formats and delays"></a> <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-6-en.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-6-en.jpg" width="32%" alt="Cast from your phone: DLNA, AirPlay and all Android sound"></a>
 
-Version 1.3.0 · by [Marcus17](https://github.com/masa17188), Toronto · [MIT licence](https://github.com/masa17188/hqplayer-remote/blob/main/LICENSE); some data files have their own licences, see [Credits](#credits-and-licences)
+Version 1.3.1 · by [Marcus17](https://github.com/masa17188), Toronto · [MIT licence](https://github.com/masa17188/hqplayer-remote/blob/main/LICENSE); some data files have their own licences, see [Credits](#credits-and-licences)
 
 > Not affiliated with Signalyst, Roon Labs or any other company named here. All names and trademarks belong to their owners.
 
@@ -28,6 +28,11 @@ Version 1.3.0 · by [Marcus17](https://github.com/masa17188), Toronto · [MIT li
 - **Roon** (optional): queue, library, search, playlists, test tracks and a listening history.
 - **Timers, scenes and PC power**: sleep timer, weekly timers, one-tap scenes, sleep / restart / shut down, energy saver.
 - Three looks (Ag 47 silver, Scientific HiFi, Au 79 gold), English and Chinese.
+
+## New in 1.3.1
+Two corrections, no new functions.
+- **"HQP Remote" did not appear in Roon's extensions** on a few computers, and the Tone Lab and phone casting did not work there. The log said `No such file or directory: 'nul'`: Windows' own device NUL cannot be opened on such a computer. HQP Remote now works without it.
+- **Pure tube**: a note with almost no overtones of its own could get too little of the added 2nd harmonic, and at some pitches a little noise. With normal music the difference is hardly audible.
 
 ## New in 1.3.0
 - **Tone Lab** replaces the Analog Workshop. Its effects are our own (only the recorder is a plugin, CHOW Tape Model), every step has a button, and the page shows live what is really being added. The effects of 1.2 (single-ended and push-pull tubes, clean tape, gramophone, early digital) and the plugins to download are gone; sets that you saved with them still load, without those effects.
@@ -70,7 +75,7 @@ Roon is optional. Without it, music comes from your phone (casting) or from HQPl
 Python, Node.js and ffmpeg come with the download; nothing else has to be installed.
 
 ## Install
-1. Download **HQP-Remote-v1.3.0.zip** from [Releases](https://github.com/masa17188/hqplayer-remote/releases/latest) and unpack it to a permanent place, e.g. `D:\HQP-Remote`.
+1. Download **HQP-Remote-v1.3.1.zip** from [Releases](https://github.com/masa17188/hqplayer-remote/releases/latest) and unpack it to a permanent place, e.g. `D:\HQP-Remote`.
 2. Double-click **install.bat** and choose **Yes** when Windows asks. That lets your phone connect, in your home network only. The service starts, and from now on it starts with Windows.
 3. **Scan the QR code** that opens in the browser with your phone, then add the page to the home screen.
 

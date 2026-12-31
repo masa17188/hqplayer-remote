@@ -2,7 +2,7 @@
 if not exist "%~dp0install.ps1" goto zip
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0install.ps1" %*
 if errorlevel 1 goto wait
-timeout /t 20 >nul 2>nul
+timeout /t 20
 exit /b 0
 :zip
 echo.

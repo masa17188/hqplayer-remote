@@ -1,9 +1,9 @@
 """One plugin in a process of its own: slow loading never disturbs the music and a crash only ends this process. Started by rack.py; talks through stdin/stdout."""
 import sys,os,pickle,struct
-out=os.fdopen(os.dup(1),'wb',buffering=0); os.dup2(os.open(os.devnull,os.O_WRONLY),1); inp=sys.stdin.buffer
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import boot     # first: it also looks after a missing NUL device
+out=os.fdopen(os.dup(1),'wb',buffering=0); os.dup2(os.open(os.devnull,os.O_WRONLY),1); inp=sys.stdin.buffer
 def main():
-    import boot
     from catalog import CATALOG
     import rack
     u=None

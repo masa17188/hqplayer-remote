@@ -3,6 +3,9 @@ import os,sys
 H=os.path.dirname(os.path.abspath(__file__)); P=os.path.join(H,'packages')
 if os.path.exists(os.path.join(P,'pedalboard_native.cp%d%d-win_amd64.pyd'%sys.version_info[:2])) and P not in sys.path: sys.path.insert(0,P)
 if H not in sys.path: sys.path.insert(0,H)
+try:     # a computer on which Windows' NUL device does not open
+    import importlib.util as _u; _s=_u.spec_from_file_location('devnull',os.path.join(os.path.dirname(H),'devnull.py')); _m=_u.module_from_spec(_s); _s.loader.exec_module(_m); _m.fix()
+except (OSError,ImportError): pass
 if os.name=='nt':
     import ctypes; _q=os.path.join(P,'msvcp140.dll')
     if os.path.exists(_q) and (os.environ.get('HQPR_OWN_RUNTIME') or not os.path.exists(os.path.join(os.environ.get('SystemRoot',r'C:\Windows'),'System32','msvcp140.dll'))): ctypes.WinDLL(_q)

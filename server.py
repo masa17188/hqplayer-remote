@@ -34,7 +34,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 from xml.sax.saxutils import quoteattr
 
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG_FILE = os.path.join(HERE, "config.json")
 STATE_FILE = os.path.join(HERE, "last_profile.json")
@@ -86,6 +86,7 @@ def _load(name: str):
     return m
 
 
+NO_NUL = _load("devnull").fix()            # a computer on which Windows' NUL device does not open
 eqlab = _load("eqlab")
 opra = _load("opra")
 HQP_LOCK = threading.Lock()
@@ -4962,6 +4963,8 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     port = int(CFG["port"])
+    if NO_NUL:
+        log("Windows' NUL device cannot be opened on this computer; temporary files are used instead")
     try:                                       # for an HQPlayer that is started by hand
         _eq_files()
     except Exception as e:                     # the remote must start in any case

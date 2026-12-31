@@ -11,7 +11,7 @@
 
 <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-1-zh.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-1-zh.jpg" width="32%" alt="你到底在听什么：音色实验室是怎么做出来的"></a> <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-2-zh.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-2-zh.jpg" width="32%" alt="胆机、黑胶、开盘机，附公式"></a> <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-3-zh.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-3-zh.jpg" width="32%" alt="声场与质感、夜间聆听"></a> <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-4-zh.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-4-zh.jpg" width="32%" alt="专辑诊断与母带修复、削波修复"></a> <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-5-zh.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-5-zh.jpg" width="32%" alt="五条播放链路：Roon、DLNA、AirPlay、安卓，附格式和延迟"></a> <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-6-zh.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/1.3.0-6-zh.jpg" width="32%" alt="手机投歌，三种方式：DLNA、AirPlay、安卓手机全部声音"></a>
 
-版本 1.3.0 · 作者 [Marcus17](https://github.com/masa17188)，多伦多 · [MIT 许可](https://github.com/masa17188/hqplayer-remote/blob/main/LICENSE)；部分数据文件有各自的许可，见[致谢和许可](#致谢和许可)
+版本 1.3.1 · 作者 [Marcus17](https://github.com/masa17188)，多伦多 · [MIT 许可](https://github.com/masa17188/hqplayer-remote/blob/main/LICENSE)；部分数据文件有各自的许可，见[致谢和许可](#致谢和许可)
 
 > 非官方软件，与 Signalyst、Roon Labs 及文中提到的其他公司没有关系。名称和商标归各自所有者。
 
@@ -28,6 +28,11 @@
 - **Roon**（可选）：队列、曲库、搜索、歌单、试音曲、播放记录。
 - **定时、场景和电源**：睡眠定时、每周定时、一键场景、睡眠 / 重启 / 关机、节能开关。
 - 三种外观（银 Ag 47、科学HIFI、金 Au 79），中英文界面。
+
+## 1.3.1 的变化
+只修了两个问题，没有新功能。
+- **少数电脑上，Roon 的扩展里找不到 "HQP Remote"**，音色实验室和手机投歌也用不了。日志里会写 `No such file or directory: 'nul'`，原因是 Windows 自带的 NUL 空设备打不开。现在没有它也能正常运行。
+- **纯净胆味**：声音本身几乎没有泛音时，加进去的 2 次谐波可能偏少，个别音高还会多出一点杂音。平时听歌几乎听不出差别。
 
 ## 1.3.0 的变化
 - **音色实验室**取代了模拟味工坊。效果都是自己写的（只有开盘机用的是 CHOW Tape Model 插件），每一档都有按钮，页面会实时显示到底加了什么。1.2 的单端胆、推挽胆、清爽磁带、留声机、早期数码，以及要另外下载的插件都去掉了；用它们存的套餐还能载入，只是不再有那些效果。
@@ -70,7 +75,7 @@ Roon 是可选的。不用 Roon 时，音乐可以从手机投过来，也可以
 下载包自带 Python、Node.js 和 ffmpeg，不用另外安装别的。
 
 ## 安装
-1. 从 [Releases](https://github.com/masa17188/hqplayer-remote/releases/latest) 下载 **HQP-Remote-v1.3.0.zip**，解压到固定位置，比如 `D:\HQP-Remote`。
+1. 从 [Releases](https://github.com/masa17188/hqplayer-remote/releases/latest) 下载 **HQP-Remote-v1.3.1.zip**，解压到固定位置，比如 `D:\HQP-Remote`。
 2. 双击 **install.bat**，Windows 询问时点**是**，这样手机才能连上（只允许家里的网络）。服务会马上启动，以后也随 Windows 启动。
 3. **用手机扫描**浏览器里自动打开的二维码，再把页面添加到主屏幕。
 

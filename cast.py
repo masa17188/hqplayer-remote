@@ -23,6 +23,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.append(HERE)
+import devnull
+devnull.fix()                                                # a computer on which Windows' NUL device does not open
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 18019
 NAME = sys.argv[2] if len(sys.argv) > 2 else "HQPlayer Phone"
 CONTROL = int(os.environ.get("HQPR_HQP_PORT") or 4321)       # HQPlayer's control port

@@ -20,7 +20,7 @@ MODES=dict(female=(160,950,390,76,-2.,(1.15,1.10),0,0,3),male=(90,750,260,76,0.,
  violin=(190,900,420,110,-2.5,(1.,.96),0,1,5),cello=(65,500,170,40,-1.5,(1.,.94),0,1,5),
  plucked=(80,700,230,50,-1.,(1.,.94),70,1,5),piano=(60,450,170,40,-2.,(1.,.94),70,1,9),jazz=(60,450,170,40,-2.,(1.,.94),0,1,5),
  all=(60,1080,300,40,-1.5,(1.,.94),0,1,9))      # any music: narrow bands over the whole range
-PIECE=32; SEEK=(.010,2.,.005); FAINT=.015; OTHER=(3.,.012,.85,.03)       # in step: samples (at 1/8 rate) per control value; seconds to find the turn (at least; and so many periods of the note) and to reach it; an octave of its own weaker than this is no guide. Another note close by makes the turn go round evenly: from so many Hz (or part of the pitch), this evenly, watched for so many seconds, it is not followed
+PIECE=32; SEEK=(.010,2.,.005); FAINT=.015; NEAR=4; DC=5.; OTHER=(3.,.012,.85,.03)       # in step: samples (at 1/8 rate) per control value; seconds to find the turn (at least; and so many periods of the note) and to reach it; an octave of its own weaker than this is no guide. Another note close by makes the turn go round evenly: from so many Hz (or part of the pitch), this evenly, watched for so many seconds, it is not followed. NEAR: so many bands to each side are asked when a band has nothing to go by. DC: direct voltage goes, below so many Hz
 RINGS=('plucked','piano'); HOLD=8.; LMOST=math.log(8)
 KINDS=('voice','violin','cello','plucked','piano','jazz','all')     # new ones only at the end: the saved settings count on the order
 @functools.lru_cache(32)
@@ -32,6 +32,7 @@ def bands(k,r):
 def shape(k,tilt):
     """share by pitch: the region with soft edges, tilted by so many dB per octave"""
     lo,hi,m,low=MODES[k][:4]; PART=grid(MODES[k][8])[2]; x=np.log2(np.maximum(np.arange(float(len(PART)))/fine(MODES[k][8]),1)); g=np.interp(x,np.log2([max(lo/2**.8,low),lo,hi,hi*2**.8]),[0,1,1,0]); return (g*10**(tilt*np.clip(x-math.log2(m),-1.5,1.5)/20)*PART).astype(np.float32)
+DCSTEP=lambda fs:1-math.exp(-2*math.pi*DC*D/fs)
 class Core:
     """the overtones of one channel"""
     def __init__(s,k,fs):
@@ -51,22 +52,25 @@ class Core:
         if abs(s.x).max()<1e-7: s.z[:]=0; s.p[:]=0; s.h[:]=0; s.v=None; s.t=[None,None]; return np.zeros(n)
         cs,H,bw,sm=s.b; z=np.fft.ifft(np.fft.fft(s.x)*H,axis=1)[:,-n:]; q=z*np.conj(np.concatenate([s.z,z[:,:-1]],1)); s.z=z[:,-1:].copy(); s.p=np.concatenate([s.p[:,n:],q],1); N=s.p.shape[1]; r=s.fs/D/2/np.pi
         f=np.stack([np.angle(v[N-n-m:N-n].sum(dtype=np.complex128)+np.cumsum(v[N-n:]-v[N-n-m:N-m],dtype=np.complex128)) for v,m in zip(s.p,sm)])*r; f=np.clip(f,cs[:,None]/1.6,cs[:,None]*1.6); u=1+1j*((f-cs[:,None])/bw[:,None]).astype(np.float32); m2=(u*np.conj(u)).real; W=g[f.astype(np.int32) if s.m[8]==3 else (f*8+.5).astype(np.int32)]/(m2*m2); y=z*(u*u/m2)**2; a=np.maximum(abs(z),1e-9); d=y*y/a
-        if same: d=W*(s.turn(0,d,x)+(t*s.turn(1,d*y/a,x) if t>.004 else 0.))
+        if same: w=m2*m2; d=W*(s.turn(0,d,x,f,w)+(t*s.turn(1,d*y/a,x,f,w) if t>.004 else 0.))
         else: s.t=[None,None]; d=W*(d+t*d*y/a if t>.004 else d).real
         if s.m[6]: h=np.concatenate([s.h,a],1); s.h=h[:,-s.wa-1:]; c=np.cumsum(h,1,dtype=np.float64); j=h.shape[1]; d*=np.minimum(1,(c[:,j-n:]-c[:,j-n-s.wa:j-s.wa])/s.wa/a)     # rises over 70 ms, falls together with the note
         if tail>0: d=d*s.ring(a,tail)
         else: s.v=None
         return d.sum(0)
-    def turn(s,i,d,x):
+    def turn(s,i,d,x,f,w0):
         """the overtone of every band turned in step with what the music has at that pitch itself, so that it always adds. Fixed to the note, as in a real tube, it takes away nearly as often as it adds.
-        The turn comes from complete pieces and is reached one piece later; while it changes sides the overtone fades for a moment, it never gets louder than without"""
+        A note without an octave of its own (a nearly pure tone) gives nothing to go by: then all bands that carry it take the direction of the strongest one, otherwise they would cancel each other.
+        f: pitch in every band, w0: what the filter took from the note there. The turn comes from complete pieces and is reached one piece later; while it changes sides the overtone fades for a moment, it never gets louder than without"""
         n=d.shape[1]; m=len(d); T=s.t[i]
         if T is None: T=s.t[i]=[np.zeros(m,complex),np.zeros(m,complex),np.zeros(m),np.zeros(m),np.ones(m,complex),np.ones(m,complex),0,np.zeros(m,complex),np.zeros(m),np.ones(m,complex)]
-        c1,c2,q1,q2,r0,r,k,cp,cq,ev=T; dt=PIECE*D/s.fs; ge=1-math.exp(-dt/OTHER[3]); lim=2*np.pi*dt*np.maximum(OTHER[0],OTHER[1]*(2+i)*s.b[0]); whole=k==0 and n%PIECE==0; x=x.astype(np.float32); d=d.astype(np.complex64); j=[0,*range(PIECE-k,n+1,PIECE)]; a=1-np.exp(-PIECE*D/s.fs/np.maximum(SEEK[0],SEEK[1]/s.b[0])); b=1-math.exp(-PIECE*D/s.fs/SEEK[2]); X=[-k]; R=[r0]
+        c1,c2,q1,q2,r0,r,k,cp,cq,ev=T; dt=PIECE*D/s.fs; ge=1-math.exp(-dt/OTHER[3]); lim=2*np.pi*dt*np.maximum(OTHER[0],OTHER[1]*(2+i)*s.b[0]); whole=k==0 and n%PIECE==0; x=x.astype(np.float32); d=d.astype(np.complex64); j=[0,*range(PIECE-k,n+1,PIECE)]; a=1-np.exp(-PIECE*D/s.fs/np.maximum(SEEK[0],SEEK[1]/s.b[0])); b=1-math.exp(-PIECE*D/s.fs/SEEK[2]); X=[-k]; R=[r0]; o=np.arange(m)[:,None]+np.arange(-NEAR,NEAR+1); here=(o>=0)&(o<m); o=np.clip(o,0,m-1)
         if whole: v=d.reshape(m,-1,PIECE); w=x.reshape(-1,PIECE); P=np.conj(np.einsum('bpt,pt->bp',v,w)).astype(complex); Q=(np.einsum('bpt,bpt->bp',v.real,v.real)+np.einsum('bpt,bpt->bp',v.imag,v.imag)).astype(float)
         else: at=[v for v in j if v<n]; P=np.add.reduceat(x*np.conj(d),at,1).astype(complex); Q=np.add.reduceat(d.real**2+d.imag**2,at,1).astype(float)
         for z in range(len(j)-1):
-            u=P[:,z]+cp; w=Q[:,z]+cq; cp=cp*0; cq=cq*0; c0=c2; c1=c1+a*(u-c1); c2=c2+a*(c1-c2); e=c2*np.conj(c0); ev=ev+ge*(e/(abs(e)+1e-30)-ev); go=(abs(np.angle(ev))>lim)&(abs(ev)>OTHER[2]); q1=q1+a*(w-q1); q2=q2+a*(q1-q2); X.append(j[z+1]); R.append(r); l=abs(c2); r0,r=r,r+b*(np.where(go|(l<=FAINT*q2),r/np.maximum(abs(r),.05),c2/np.maximum(l,1e-30))-r)
+            u=P[:,z]+cp; w=Q[:,z]+cq; cp=cp*0; cq=cq*0; c0=c2; c1=c1+a*(u-c1); c2=c2+a*(c1-c2); e=c2*np.conj(c0); ev=ev+ge*(e/(abs(e)+1e-30)-ev); go=(abs(np.angle(ev))>lim)&(abs(ev)>OTHER[2]); q1=q1+a*(w-q1); q2=q2+a*(q1-q2); X.append(j[z+1]); R.append(r); l=abs(c2); e=j[z+1]-1; g=np.where(go,r/np.maximum(abs(r),.05),c2/np.maximum(l,1e-30)); no=l<=FAINT*q2*w0[:,e]
+            if no.any(): F=f[:,e]; h=(np.where(here&(abs(F[o]-F[:,None])<.015*F[:,None]+1),(q2*r)[o],0)).sum(1); v0=abs(h); g=np.where(no,np.where(v0>1e-30,h/np.maximum(v0,1e-30),r/np.maximum(abs(r),.05)),g)
+            r0,r=r,r+b*(g-r)
         if j[-1]<n: cp=cp+P[:,len(j)-1]; cq=cq+Q[:,len(j)-1]
         s.t[i]=[c1,c2,q1,q2,r0,r,n-j[-1] if len(j)>1 else k+n,cp,cq,ev]; X.append(X[-1]+PIECE); R.append(r); X=np.array(X); R=np.stack(R,1).astype(np.complex64)
         if whole: f=(np.arange(1,PIECE+1)/PIECE).astype(np.float32); g=R[:,:-2,None]; h=R[:,1:-1,None]-g; return ((g.real+h.real*f)*v.real-(g.imag+h.imag*f)*v.imag).reshape(m,n)
@@ -84,7 +88,7 @@ class Voice:
     def mode(s): v=s.parameters['kind'].v; k=KINDS[min(max(0,int(round(v))),len(KINDS)-1)] if math.isfinite(v) else KINDS[0]; return ('male' if s.parameters['who'].v>.5 else 'female') if k=='voice' else k
     def reset(s):
         if not s.fs: return
-        s.c=[Core(s.last,s.fs) for _ in range(2 if MODES[s.last][7] else 1)]; s.e=np.zeros(1+int(.4*s.fs/D)); s.av=[0.,0.]; s.pk=0.; s.ho=[0.,0.,0.,1.,1.]
+        s.c=[Core(s.last,s.fs) for _ in range(2 if MODES[s.last][7] else 1)]; s.e=np.zeros(1+int(.4*s.fs/D)); s.av=[0.,0.]; s.dc=[0.]*len(s.c); s.pk=0.; s.ho=[0.,0.,0.,1.,1.]
     def breath(s,e):
         """e: energy at 1/8 rate; the factor for soft and loud passages. Follow r: +0.5 is the breathing of before (bit for bit), 0 always the same share, negative: more in soft passages"""
         n=len(e); w=len(s.e)-1; e=np.concatenate([s.e[1:],e]); s.e=e[-w-1:]; c=np.cumsum(np.concatenate([[0.],e])); lv=(c[-n:]-c[-n-w:-w])/w; r=s.follow()
@@ -101,8 +105,8 @@ class Voice:
     def added(s,x,g,t,tail=0.,same=False):
         n=x.shape[1]; X=[x.mean(0)] if len(s.c)<2 else x; w=[c.down(m) for c,m in zip(s.c,X)]; k=len(w[0]); o=[[] for _ in w]
         for i in range(0,k,1024):
-            v=[a[i:i+1024] for a in w]; b=s.breath(sum(a*a for a in v)/len(v))
-            for c,a,q in zip(s.c,v,o): q.append(c(a,g,t,tail,same)*b)
+            v=[a[i:i+1024] for a in w]; b=s.breath(sum(a*a for a in v)/len(v)); l=len(v[0]); e=(1-DCSTEP(s.fs))**-np.arange(1.,l+1)
+            for z,(c,a,q) in enumerate(zip(s.c,v,o)): y=c(a,g,t,tail,same); u=(s.dc[z]+DCSTEP(s.fs)*np.cumsum(y*e))/e; s.dc[z]=float(u[-1]); q.append((y-u)*b)
         return np.stack([c.up(np.concatenate(q) if q else np.zeros(0),n) for c,q in zip(s.c,o)])
     def process(s,x,fs,reset=False,buffer_size=0):
         x=np.asarray(x); p=s.parameters; k=s.mode()
